@@ -14,22 +14,93 @@
     background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
     font-family: 'Segoe UI', sans-serif;
     color: #fff;
+    user-select: none;
   }
+
+  /* --- ЭКРАН ЗАГРУЗКИ --- */
+  #loader {
+    position: absolute;
+    inset: 0;
+    background: #0f0f1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  #loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #loading-text {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  #loaded-text {
+    color: #ff2a2a;
+    font-size: 16px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    min-height: 22px;
+  }
+  #loaded-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #start-btn {
+    margin-top: 28px;
+    padding: 14px 34px;
+    background: linear-gradient(135deg, #ff69b4, #ff2a85);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s;
+    box-shadow: 0 0 20px rgba(255, 105, 180, 0.6);
+    pointer-events: none;
+  }
+  #start-btn.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  #start-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* --- СЦЕНА АНИМАЦИИ --- */
   #stage {
     position: relative;
     width: 100%;
     height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease;
   }
+  #stage.active {
+    opacity: 1;
+  }
+
   .word {
     position: absolute;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
     white-space: nowrap;
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.8);
-    transition: opacity 0.6s ease, transform 0.6s ease, color 1.2s ease;
+    transform: translate(-50%, -50%) scale(0.6);
+    transition: opacity 0.5s ease, transform 0.5s ease, color 1s ease;
     color: #ffffff;
-    text-shadow: 0 0 8px rgba(255, 105, 180, 0.4);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
     pointer-events: none;
   }
   .word.show {
@@ -38,20 +109,24 @@
   }
   .word.pink {
     color: #ff69b4;
-    text-shadow: 0 0 12px rgba(255, 105, 180, 0.9), 0 0 24px rgba(255, 20, 147, 0.6);
+    text-shadow: 0 0 10px rgba(255, 105, 180, 0.9), 0 0 20px rgba(255, 20, 147, 0.6);
   }
+
   #heart-svg {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 80vmin;
-    height: 80vmin;
+    width: 88vmin;
+    height: 88vmin;
     opacity: 0;
-    transition: opacity 1.5s ease;
+    transition: opacity 1.8s ease;
     pointer-events: none;
   }
-  #heart-svg.visible { opacity: 0.25; }
+  #heart-svg.visible {
+    opacity: 0.2;
+  }
+
   #replay {
     position: absolute;
     bottom: 24px;
@@ -62,17 +137,30 @@
     color: #fff;
     border: none;
     border-radius: 24px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     opacity: 0;
     transition: opacity 0.8s ease;
     box-shadow: 0 4px 20px rgba(255, 105, 180, 0.5);
+    pointer-events: none;
   }
-  #replay.visible { opacity: 1; }
+  #replay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
 </style>
 </head>
 <body>
+
+<!-- Экран загрузки -->
+<div id="loader">
+  <div id="loading-text">Loading love..</div>
+  <div id="loaded-text">Love loaded sucessfully</div>
+  <button id="start-btn">Я люблю тебя, солнце)</button>
+</div>
+
+<!-- Сцена с сердцем -->
 <div id="stage">
   <svg id="heart-svg" viewBox="0 0 100 100">
     <path d="M50 88 C50 88 10 60 10 35 C10 20 22 10 35 10 C43 10 50 15 50 22 C50 15 57 10 65 10 C78 10 90 20 90 35 C90 60 50 88 50 88 Z"
@@ -85,47 +173,37 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
+// 60 фраз, чтобы заполнить всё сердце плотно
 const phrases = [
-  "Я тебя люблю",
-  "I love you",
-  "Je t'aime",
-  "Te amo",
-  "Ich liebe dich",
-  "Ti amo",
-  "Eu te amo",
-  "愛してる",
-  "사랑해",
-  "أحبك",
-  "Σ'αγαπώ",
-  "Ik hou van je",
-  "Kocham cię",
-  "Miluji tě",
-  "Seni seviyorum",
-  "Mahal kita",
-  "Saya cinta kamu",
-  "Nakupenda",
-  "Volim te",
-  "Te iubesc",
-  "Jeg elsker dig",
-  "Jag älskar dig",
-  "Minä rakastan sinua",
-  "אני אוהב אותך",
-  "मैं तुमसे प्यार करता हूँ",
-  "ฉันรักคุณ",
-  "Anh yêu em",
-  "Tôi yêu bạn",
-  "Aku cinta kamu",
-  "Би чамд хайртай"
+  "Я тебя люблю", "I love you", "Je t'aime", "Te amo", "Ich liebe dich",
+  "Ti amo", "Eu te amo", "愛してる", "사랑해", "أحبك",
+  "Σ'αγαπώ", "Ik hou van je", "Kocham cię", "Miluji tě", "Seni seviyorum",
+  "Mahal kita", "Saya cinta kamu", "Nakupenda", "Volim te", "Te iubesc",
+  "Jeg elsker dig", "Jag älskar dig", "Minä rakastan sinua", "אני אוהב אותך",
+  "मैं तुमसे प्यार करता हूँ", "ฉันรักคุณ", "Anh yêu em", "Tôi yêu bạn",
+  "Aku cinta kamu", "Би чамд хайртай", "Tave myliu", "Es tevi mīlu",
+  "Ma armastan sind", "Rakastan sinua", "Volim te", "Ljubim te",
+  "Milujem ťa", "Szeretlek", "Te iubesc mult", "Saya sayang awak",
+  "Aishiteru", "Wo ai ni", "Ngo oi ney", "Kimi o aishiteru",
+  "Ek is lief vir jou", "T'estimo", "Ik zie je graag", "Te quiero",
+  "Te adoro", "Ti voglio bene", "Ich hab dich lieb", "Je t'adore",
+  "Eu adoro-te", "Jeg elsker deg", "Jag älskar dig så", "Minä rakastan sinua niin",
+  "Сені сүйемін", "Мен сени жакшы көрөм", "Təsnif edirəm", "Seni sevirem"
 ];
 
+const loader = document.getElementById('loader');
+const loadingText = document.getElementById('loading-text');
+const loadedText = document.getElementById('loaded-text');
+const startBtn = document.getElementById('start-btn');
 const stage = document.getElementById('stage');
 const heartSvg = document.getElementById('heart-svg');
 const replayBtn = document.getElementById('replay');
 
 let running = false;
+let started = false;
 
+// Параметрическая формула сердца
 function heartPoint(t, scale) {
-  // Параметрическое сердце
   const x = 16 * Math.pow(Math.sin(t), 3);
   const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
   return {
@@ -136,12 +214,29 @@ function heartPoint(t, scale) {
 
 function getScale() {
   const minDim = Math.min(window.innerWidth, window.innerHeight);
-  return minDim / 45; // подгоняем размер сердца под экран
+  return minDim / 38; // крупнее сердце, слова плотно по краю
 }
 
 function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
+
+// Логика экрана загрузки
+setTimeout(() => {
+  loadedText.classList.add('show');
+}, 2000);
+
+setTimeout(() => {
+  startBtn.classList.add('visible');
+}, 3200);
+
+startBtn.addEventListener('click', () => {
+  if (started) return;
+  started = true;
+  loader.classList.add('hidden');
+  stage.classList.add('active');
+  runAnimation();
+});
 
 async function runAnimation() {
   if (running) return;
@@ -149,12 +244,12 @@ async function runAnimation() {
   replayBtn.classList.remove('visible');
   heartSvg.classList.remove('visible');
 
-  // Очистка старых слов
   document.querySelectorAll('.word').forEach(el => el.remove());
 
   const scale = getScale();
   const total = phrases.length;
-  const stepDelay = Math.max(80, 3200 / total); // ускоряемся, если фраз много
+  // Плотное появление по кругу
+  const stepDelay = 90;
 
   for (let i = 0; i < total; i++) {
     const t = (i / total) * Math.PI * 2;
@@ -167,16 +262,12 @@ async function runAnimation() {
     el.style.top = pos.y + 'px';
     stage.appendChild(el);
 
-    // появление
     requestAnimationFrame(() => el.classList.add('show'));
-
-    // через секунду — розовый
-    setTimeout(() => el.classList.add('pink'), 900);
+    setTimeout(() => el.classList.add('pink'), 700);
 
     await sleep(stepDelay);
   }
 
-  // Показать контур сердца
   heartSvg.classList.add('visible');
   await sleep(1500);
   replayBtn.classList.add('visible');
@@ -184,10 +275,6 @@ async function runAnimation() {
 }
 
 replayBtn.addEventListener('click', runAnimation);
-window.addEventListener('resize', () => { if (!running) runAnimation(); });
-
-// Автозапуск
-runAnimation();
 </script>
 </body>
 </html>
