@@ -2,46 +2,121 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Я тебя люблю</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script>
+  // Заглушка для iOS WebView до загрузки Telegram SDK
+  window.TelegramGameProxy = { receiveEvent: function() {} };
+</script>
+
+<script src="https://telegram.org/js/telegram-web-app.js" onerror="window.__tgLoadFailed = true;"></script>
+
 <style>
   html, body {
-    margin: 0; padding: 0; width: 100%; height: 100dvh;
-    overflow: hidden; background: #000000;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: #000000;
     font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
-    color: #fff; user-select: none; -webkit-user-select: none; touch-action: none;
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
+
   #loader {
-    position: fixed; inset: 0; background: #000000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 100; padding: 20px; box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    box-sizing: border-box;
     transition: opacity 0.7s ease, visibility 0.7s;
   }
   #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-  #loading-text { color: #fff; font-size: clamp(18px, 5.5vw, 24px); font-weight: 600; letter-spacing: 1px; margin-bottom: 10px; }
+
+  #loading-text {
+    color: #ffffff;
+    font-size: clamp(18px, 5.5vw, 24px);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
   #loaded-text {
-    color: #ff2a2a; font-size: clamp(13px, 4vw, 17px); font-weight: 700;
-    opacity: 0; transform: translateY(8px); transition: opacity 0.5s ease, transform 0.5s ease; min-height: 22px;
+    color: #ff2a2a;
+    font-size: clamp(13px, 4vw, 17px);
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    min-height: 22px;
   }
   #loaded-text.show { opacity: 1; transform: translateY(0); }
+
   #start-btn {
-    margin-top: 26px; padding: 14px 30px;
-    background: linear-gradient(135deg, #ff69b4, #ff2a85); color: #fff;
-    border: none; border-radius: 30px; font-size: clamp(16px, 5vw, 19px); font-weight: 700;
-    cursor: pointer; opacity: 0; transform: scale(0.85);
+    margin-top: 26px;
+    padding: 14px 30px;
+    background: linear-gradient(135deg, #ff69b4, #ff2a85);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: clamp(16px, 5vw, 19px);
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.85);
     transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s;
-    box-shadow: 0 0 22px rgba(255, 105, 180, 0.65); pointer-events: none;
+    box-shadow: 0 0 22px rgba(255, 105, 180, 0.65);
+    pointer-events: none;
+    -webkit-appearance: none;
   }
   #start-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
   #start-btn:active { transform: scale(0.95); }
-  #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.8s ease; }
+
+  #canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
   #canvas.active { opacity: 1; }
+
   #replay {
-    position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
-    padding: 12px 26px; background: #ff69b4; color: #fff; border: none; border-radius: 24px;
-    font-size: 15px; font-weight: 600; cursor: pointer; opacity: 0; transition: opacity 0.7s ease;
-    box-shadow: 0 4px 20px rgba(255, 105, 180, 0.55); pointer-events: none; z-index: 10;
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 26px;
+    background: #ff69b4;
+    color: #fff;
+    border: none;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+    box-shadow: 0 4px 20px rgba(255, 105, 180, 0.55);
+    pointer-events: none;
+    z-index: 10;
+    -webkit-appearance: none;
   }
   #replay.visible { opacity: 1; pointer-events: auto; }
 </style>
@@ -58,8 +133,20 @@
 <button id="replay">Повторить ❤️</button>
 
 <script>
-const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+// Безопасная инициализация Telegram WebApp
+(function () {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      if (typeof tg.ready === 'function') tg.ready();
+      if (typeof tg.expand === 'function') tg.expand();
+    }
+  } catch (e) {
+    console.warn('Telegram WebApp init skipped:', e);
+  }
+})();
+
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
 const CENTER_RUSSIAN = "Я люблю тебя";
 
@@ -193,7 +280,12 @@ function getSpansAtY(pts, y) {
 
 function getViewport() {
   const w = window.innerWidth;
-  const h = (tg && tg.viewportStableHeight) ? tg.viewportStableHeight : window.innerHeight;
+  let h = window.innerHeight;
+  try {
+    if (tg && tg.viewportStableHeight && tg.viewportStableHeight > 100) {
+      h = tg.viewportStableHeight;
+    }
+  } catch (e) {}
   return { w, h };
 }
 
@@ -218,7 +310,8 @@ async function layoutWords() {
   clearSettledLayer();
   placedWords = [];
 
-  const heartW = Math.min(vw * 0.92, vh * 0.70);
+  // На мобилке (особенно iPhone) сердце чуть меньше по высоте, чтобы не задевать safe-area
+  const heartW = Math.min(vw * 0.92, vh * 0.68);
   const unit = heartW / 32;
   const cx = vw / 2;
   const cy = vh / 2;
@@ -523,7 +616,7 @@ function settleWord(item) {
 }
 
 function renderFrame(now) {
-  if (running && lastRenderTime && now - lastRenderTime < 20) {
+  if (running && lastRenderTime && now - lastRenderTime < 22) {
     animFrame = requestAnimationFrame(renderFrame);
     return;
   }
@@ -634,7 +727,7 @@ async function startAnimation() {
 
   try {
     if (document.fonts && document.fonts.ready) {
-      await Promise.race([document.fonts.ready, sleep(150)]);
+      await Promise.race([document.fonts.ready, sleep(400)]);
     }
   } catch (e) {}
 
@@ -654,8 +747,14 @@ async function startAnimation() {
   }
 }
 
-setTimeout(() => loadedText.classList.add('show'), 2000);
-setTimeout(() => startBtn.classList.add('visible'), 3000);
+// Таймеры загрузки (не зависят от SDK/анимации)
+setTimeout(() => {
+  loadedText.classList.add('show');
+}, 2000);
+
+setTimeout(() => {
+  startBtn.classList.add('visible');
+}, 3000);
 
 startBtn.addEventListener('click', () => {
   if (started) return;
@@ -679,6 +778,14 @@ window.addEventListener('resize', () => {
     }
   }, 250);
 });
+
+// Страховка от зависания на iOS: если по какой-то причине startBtn не появился
+setTimeout(() => {
+  if (!started) {
+    loadedText.classList.add('show');
+    startBtn.classList.add('visible');
+  }
+}, 4500);
 </script>
 </body>
 </html>
