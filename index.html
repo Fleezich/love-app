@@ -267,8 +267,8 @@ async function layoutWords() {
 
   const heartHpx = (yMax - yMin) * unit;
 
-  // Подбираем fs агрессивнее: цель — 44–52 строки, минимальный шрифт 5px
-  let fs = Math.max(5, Math.min(13, heartW / 54));
+  // Жёстко подбираем fs: около 52 строк, чтобы точно не было пустых полос
+  let fs = Math.max(4.5, Math.min(12, heartW / 60));
 
   function measureAll(fontSize) {
     ctx.font = `700 ${fontSize.toFixed(2)}px ${FONT_STACK}`;
@@ -278,18 +278,16 @@ async function layoutWords() {
       const m = ctx.measureText(text);
       if (m.actualBoundingBoxAscent) maxAsc = Math.max(maxAsc, m.actualBoundingBoxAscent);
       if (m.actualBoundingBoxDescent) maxDesc = Math.max(maxDesc, m.actualBoundingBoxDescent);
-      return { text, w: Math.max(m.width, 3.5) };
+      return { text, w: Math.max(m.width, 3) };
     });
-    return { items, rowH: maxAsc + maxDesc + 0.8 };
+    return { items, rowH: maxAsc + maxDesc + 0.6 };
   }
 
   let measured = measureAll(fs);
-  let rowH = measured.rowH;
-
-  const desiredRows = 48;
-  fs = Math.max(5, Math.min(13, heartHpx / (desiredRows * 1.08)));
+  const desiredRows = 54;
+  fs = Math.max(4.5, Math.min(12, heartHpx / (desiredRows * 1.06)));
   measured = measureAll(fs);
-  rowH = measured.rowH;
+  const rowH = measured.rowH;
 
   const wordPoolBase = measured.items;
 
@@ -303,7 +301,7 @@ async function layoutWords() {
     if (preferShort) {
       for (let i = shortPtr; i < shortList.length; i++) {
         const cand = shortList[i];
-        if (cand.w >= spanW * 0.3 && cand.w <= spanW * 1.4) {
+        if (cand.w >= spanW * 0.25 && cand.w <= spanW * 1.45) {
           shortPtr = (i + 1) % shortList.length;
           return cand;
         }
@@ -314,7 +312,7 @@ async function layoutWords() {
     } else {
       for (let i = longPtr; i < longList.length; i++) {
         const cand = longList[i];
-        if (cand.w <= spanW * 1.2) {
+        if (cand.w <= spanW * 1.25) {
           longPtr = (i + 1) % longList.length;
           return cand;
         }
@@ -334,11 +332,11 @@ async function layoutWords() {
     const yPx = cy + yNorm * unit;
 
     for (const [a, b] of intervals) {
-      const padX = Math.max(0.4, fs * 0.05);
+      const padX = Math.max(0.3, fs * 0.04);
       const x0 = cx + a * unit + padX;
       const x1 = cx + b * unit - padX;
       const W = x1 - x0;
-      if (W < fs * 0.6) continue;
+      if (W < fs * 0.5) continue;
       spans.push({ row: r, y: yPx, x0, x1, w: W, items: [], rowCenterX: (x0 + x1) / 2 });
     }
   }
@@ -346,21 +344,21 @@ async function layoutWords() {
   for (const span of spans) {
     const W = span.w;
 
-    if (W < fs * 4.0) {
+    if (W < fs * 3.5) {
       const wItem = takeWordForWidth(W, true);
       span.items.push({ ...wItem, sx: W / wItem.w, gap: 0 });
     } else {
-      const minGap = Math.max(0.6, fs * 0.14);
-      const targetMin = W * 0.92;
-      const targetMax = W * 1.02;
+      const minGap = Math.max(0.4, fs * 0.11);
+      const targetMin = W * 0.95;
+      const targetMax = W * 1.01;
       const group = [];
       let sumW = 0;
       let safety = 0;
-      while (safety < 20) {
+      while (safety < 25) {
         const cand = takeWordForWidth(W, false);
         const added = cand.w + (group.length > 0 ? minGap : 0);
         if (group.length >= 2 && sumW + added > targetMax) break;
-        if (group.length >= 1 && sumW + added > W * 1.35) break;
+        if (group.length >= 1 && sumW + added > W * 1.4) break;
         group.push(cand);
         sumW += cand.w;
         if (sumW >= targetMin && group.length >= 2) break;
@@ -374,15 +372,32 @@ async function layoutWords() {
 
       const k = group.length;
       if (k === 1) {
-        const sx = Math.min(1.35, W / group[0].w);
+        const sx = Math.min(1.4, W / group[0].w);
         span.items.push({ ...group[0], sx, gap: 0 });
       } else {
         const gapTotal = W - sumW;
         if (gapTotal >= (k - 1) * minGap) {
-          const gap = gapTotal / (k - 1);
-          for (const it of group) span.items.push({ ...it, sx: 1, gap });
+          // Равномерно заполняем пробелы, но не даём одному пробелу стать больше fs*1.2
+          const maxGap = Math.max(minGap, fs * 1.1);
+          const perGap = gapTotal / (k - 1);
+          if (perGap <= maxGap) {
+            for (const it of group) span.items.push({ ...it, sx: 1, gap: perGap });
+          } else {
+            // Если пробелы слишком большие — добавляем ещё слов
+            let guard = 0;
+            while (perGap > maxGap && guard < 10) {
+              const extra = takeWordForWidth(W, false);
+              group.push(extra);
+              sumW += extra.w + minGap;
+              guard++;
+              const newGap = (W - sumW) / (group.length - 1);
+              if (newGap <= maxGap && sumW <= W) break;
+            }
+            const finalGap = Math.max(minGap, (W - sumW) / (group.length - 1));
+            for (const it of group) span.items.push({ ...it, sx: 1, gap: finalGap });
+          }
         } else {
-          const sx = Math.max(0.68, (W - (k - 1) * minGap) / sumW);
+          const sx = Math.max(0.65, (W - (k - 1) * minGap) / sumW);
           for (const it of group) span.items.push({ ...it, sx, gap: minGap });
         }
       }
@@ -475,7 +490,7 @@ function renderFrame(now) {
 
   const total = placedWords.length || 1;
   const elapsed = now - animStartTime;
-  const step = Math.max(6, 4600 / total);
+  const step = Math.max(5, 4800 / total);
   const allWordsEnd = total * step + 600;
 
   const twinkleActive = elapsed > allWordsEnd;
@@ -489,9 +504,9 @@ function renderFrame(now) {
     const appearStart = i * step;
     if (elapsed < appearStart) continue;
 
-    const appearT = Math.min(1, (elapsed - appearStart) / 200);
-    const pinkStart = appearStart + 400;
-    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 550));
+    const appearT = Math.min(1, (elapsed - appearStart) / 180);
+    const pinkStart = appearStart + 380;
+    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 520));
 
     const alpha = appearT;
     const pop = lerp(0.72, 1, appearT);
@@ -523,10 +538,10 @@ function renderFrame(now) {
 
     if (glowWhite > 0.1) {
       ctx.shadowColor = `rgba(255, 255, 255, ${glowWhite * 0.95})`;
-      ctx.shadowBlur = 11 * glowWhite;
+      ctx.shadowBlur = 10 * glowWhite;
     } else if (pinkT > 0.08) {
       ctx.shadowColor = `rgba(255, 105, 180, ${pinkT * 0.95})`;
-      ctx.shadowBlur = 6 * pinkT;
+      ctx.shadowBlur = 5 * pinkT;
     } else {
       ctx.shadowColor = 'rgba(255, 255, 255, 0.4)';
       ctx.shadowBlur = 2;
