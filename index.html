@@ -61,7 +61,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-// Только «Я люблю тебя» на разных языках
+// Только переводы «Я люблю тебя»
 const phrases = [
   "Я тебя люблю", "Я люблю тебя", "Люблю тебя", "Очень тебя люблю",
   "Я цябе кахаю", "Я кахаю цябе", "Я тебе кохаю", "Я кохаю тебе",
@@ -312,30 +312,19 @@ async function layoutWords() {
     return null;
   }
 
+  // Упаковка с гарантией 100% заполнения строки
   function packRowSpan(x0, x1, rowUsed) {
     const W = x1 - x0;
-    if (W < shortest.inkW * 0.9) return [];
-
-    if (W < shortest.inkW * 1.4) {
-      let best = shortest, diffBest = Infinity;
-      for (let k = 0; k < measured.length; k++) {
-        const c = measured[(poolIdx + k) % measured.length];
-        if (c.inkW <= W * 0.96 && c.inkW > W * 0.5) {
-          const d = Math.abs(c.inkW - W * 0.85);
-          if (d < diffBest) { diffBest = d; best = c; }
-        }
-      }
-      poolIdx = (poolIdx + 1) % measured.length;
-      return [{ word: best, gapAfter: 0 }];
-    }
+    if (W <= 0.5) return [];
 
     const chosen = [];
     let sumW = 0;
 
-    while (chosen.length < 12) {
+    // Собираем слова, пока влезают с минимальным зазором
+    while (chosen.length < 16) {
       const gaps = chosen.length > 0 ? chosen.length * wordGap : 0;
       const remaining = W - sumW - gaps;
-      if (remaining < shortest.inkW) break;
+      if (remaining < shortest.inkW * 0.9) break;
 
       const c = pickWord(remaining, chosen.length === 0, W, rowUsed);
       if (!c) break;
@@ -345,29 +334,34 @@ async function layoutWords() {
       sumW += c.inkW;
     }
 
-    if (chosen.length === 0) return [{ word: shortest, gapAfter: 0 }];
+    if (chosen.length === 0) chosen.push(shortest);
 
     const k = chosen.length;
-    const totalWordW = sumW;
-    const freeSpace = W - totalWordW;
+    const totalGaps = (k - 1) * wordGap;
+    const availableForWords = W - totalGaps;
 
-    if (k === 1) {
-      const pad = Math.max(0, freeSpace / 2);
-      return [{ word: chosen[0], gapAfter: 0, centerShift: pad }];
+    if (availableForWords <= 0.2) {
+      // Очень узкая строка: одно слово, сжатое ровно под W
+      return [{ word: shortest, sx: W / shortest.inkW, finalW: W, gapAfter: 0 }];
     }
 
-    const gap = Math.min(freeSpace / (k - 1), wordGap * 2.5);
-    const usedTotal = totalWordW + gap * (k - 1);
-    const extra = Math.max(0, W - usedTotal) / 2;
+    // Масштабируем ширину слов так, чтобы сумма ширин + зазоры = ровно W
+    const sx = availableForWords / sumW;
 
     const out = [];
     for (let i = 0; i < k; i++) {
-      out.push({ word: chosen[i], gapAfter: i < k - 1 ? gap : 0, centerShift: extra });
+      const w = chosen[i];
+      const finalW = w.inkW * sx;
+      out.push({
+        word: w,
+        sx,
+        finalW,
+        gapAfter: i < k - 1 ? wordGap : 0
+      });
     }
     return out;
   }
 
-  // Раскладка сверху вниз
   for (let r = 0; r < numRows; r++) {
     const baselineY = (yTopPx + maxAsc) + r * actualRowH;
     const yCenter = baselineY + (maxDesc - maxAsc) / 2;
@@ -381,7 +375,7 @@ async function layoutWords() {
     for (const [aNorm, bNorm] of intervals) {
       const x0 = cx + aNorm * unit + padX;
       const x1 = cx + bNorm * unit - padX;
-      if (x1 - x0 < fs * 1.2) continue;
+      if (x1 - x0 < 0.8) continue;
 
       const packed = packRowSpan(x0, x1, rowUsed);
       if (!packed.length) continue;
@@ -389,7 +383,7 @@ async function layoutWords() {
       const spanW = x1 - x0;
       const spanCenterX = (x0 + x1) / 2;
 
-      let cursor = x0 + (packed[0]?.centerShift || 0);
+      let cursor = x0;
 
       for (let i = 0; i < packed.length; i++) {
         const item = packed[i];
@@ -399,62 +393,43 @@ async function layoutWords() {
         if (w.asc > maxAsc) sy = Math.min(sy, maxAsc / w.asc);
         if (w.desc > 0 && w.desc * sy > maxDesc) sy = Math.min(sy, maxDesc / w.desc);
 
-        const xOrigin = cursor + w.inkLeft;
-        const inkCenterX = cursor + w.inkW / 2;
+        const xOrigin = cursor + item.sx * w.inkLeft;
+        const inkCenterX = cursor + item.finalW / 2;
 
         placedWords.push({
           text: w.text,
           xOrigin,
           baselineY,
-          sx: 1,
+          sx: item.sx,
           sy,
           inkLeft: w.inkLeft,
           inkRight: w.inkRight,
           asc: w.asc,
           desc: w.desc,
           inkW: w.inkW,
+          finalW: item.finalW,
           inkCenterX,
           row: r,
           col: i,
           spanCenterX,
-          spanW
+          spanW,
+          cellLeft: cursor,
+          cellRight: cursor + item.finalW
         });
 
-        cursor += w.inkW + item.gapAfter;
+        cursor += item.finalW + item.gapAfter;
       }
     }
   }
 
-  // === Уникальные «Я люблю тебя» в центре ===
-  const centerX = cx;
-  const centerY = cy;
-  const centerDistances = placedWords
-    .map((w, idx) => ({ idx, dist: Math.hypot((w.inkCenterX - centerX) * 0.5, (w.baselineY - centerY) * 0.5) }))
-    .sort((a, b) => a.dist - b.dist);
-
-  const centerSet = [...measured]
-    .filter(m => ["Я люблю тебя", "Я тебя люблю", "Очень тебя люблю", "I love you", "Je t'aime", "Te amo", "Ich liebe dich", "Ti amo", "Eu te amo", "愛してる", "사랑해", "أحبك", "Σ'αγαπώ", "Kocham cię", "Miluji tě", "Seni seviyorum", "Mahal kita", "Volim te", "Te iubesc", "Jag älskar dig", "Minä rakastan sinua", "Я тебе кохаю", "Я цябе кахаю"].includes(m.text))
-    .sort(() => Math.random() - 0.5);
-
-  let cPtr = 0;
-  for (const item of centerDistances) {
-    if (cPtr >= centerSet.length) break;
-    const word = placedWords[item.idx];
-    const candidate = centerSet[cPtr];
-    if (candidate.inkW <= word.inkW * 1.35) {
-      word.text = candidate.text;
-      cPtr++;
-    }
-  }
-
-  // === ПОРЯДОК: СНАЧАЛА КРАЯ (СВЕРХУ ВНИЗ), ЗАТЕМ СЕРЕДИНА ===
+  // === Порядок появления: сначала КРАЯ (внешние 35% полосы) СВЕРХУ ВНИЗ, затем СЕРЕДИНА ===
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanW / 2);
     const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
     const yNorm01 = (w.baselineY - yTopPx) / Math.max(1, heartHpx);
 
-    w.isEdge = distFromCenter > 0.72;
-    w.phase = w.isEdge ? 0 : 1; // 0 — края, 1 — середина
+    w.isEdge = distFromCenter > 0.65;
+    w.phase = w.isEdge ? 0 : 1;
     w.waveLevel = w.phase * 10 + yNorm01 * 2 + (1 - distFromCenter) * 0.2;
   }
 
