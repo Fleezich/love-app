@@ -86,30 +86,10 @@
     height: 100%;
     opacity: 0;
     transition: opacity 1s ease;
+    overflow: hidden;
   }
   #stage.active {
     opacity: 1;
-  }
-
-  .word {
-    position: absolute;
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-    transition: opacity 0.5s ease, transform 0.5s ease, color 1s ease;
-    color: #ffffff;
-    text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
-    pointer-events: none;
-  }
-  .word.show {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  .word.pink {
-    color: #ff69b4;
-    text-shadow: 0 0 10px rgba(255, 105, 180, 0.9), 0 0 20px rgba(255, 20, 147, 0.6);
   }
 
   #heart-svg {
@@ -122,9 +102,35 @@
     opacity: 0;
     transition: opacity 1.8s ease;
     pointer-events: none;
+    z-index: 1;
   }
   #heart-svg.visible {
-    opacity: 0.2;
+    opacity: 0.18;
+  }
+
+  .word {
+    position: absolute;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+    transition: opacity 0.45s ease, transform 0.45s ease, color 0.9s ease;
+    color: #ffffff;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    z-index: 2;
+    padding: 1px 2px;
+    box-sizing: border-box;
+  }
+  .word.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .word.pink {
+    color: #ff69b4;
+    text-shadow: 0 0 10px rgba(255, 105, 180, 0.9), 0 0 20px rgba(255, 20, 147, 0.6);
   }
 
   #replay {
@@ -144,6 +150,7 @@
     transition: opacity 0.8s ease;
     box-shadow: 0 4px 20px rgba(255, 105, 180, 0.5);
     pointer-events: none;
+    z-index: 5;
   }
   #replay.visible {
     opacity: 1;
@@ -153,14 +160,12 @@
 </head>
 <body>
 
-<!-- Экран загрузки -->
 <div id="loader">
   <div id="loading-text">Loading love..</div>
   <div id="loaded-text">Love loaded sucessfully</div>
   <button id="start-btn">Я люблю тебя, солнце)</button>
 </div>
 
-<!-- Сцена с сердцем -->
 <div id="stage">
   <svg id="heart-svg" viewBox="0 0 100 100">
     <path d="M50 88 C50 88 10 60 10 35 C10 20 22 10 35 10 C43 10 50 15 50 22 C50 15 57 10 65 10 C78 10 90 20 90 35 C90 60 50 88 50 88 Z"
@@ -173,7 +178,6 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-// 60 фраз, чтобы заполнить всё сердце плотно
 const phrases = [
   "Я тебя люблю", "I love you", "Je t'aime", "Te amo", "Ich liebe dich",
   "Ti amo", "Eu te amo", "愛してる", "사랑해", "أحبك",
@@ -182,17 +186,16 @@ const phrases = [
   "Jeg elsker dig", "Jag älskar dig", "Minä rakastan sinua", "אני אוהב אותך",
   "मैं तुमसे प्यार करता हूँ", "ฉันรักคุณ", "Anh yêu em", "Tôi yêu bạn",
   "Aku cinta kamu", "Би чамд хайртай", "Tave myliu", "Es tevi mīlu",
-  "Ma armastan sind", "Rakastan sinua", "Volim te", "Ljubim te",
-  "Milujem ťa", "Szeretlek", "Te iubesc mult", "Saya sayang awak",
-  "Aishiteru", "Wo ai ni", "Ngo oi ney", "Kimi o aishiteru",
-  "Ek is lief vir jou", "T'estimo", "Ik zie je graag", "Te quiero",
-  "Te adoro", "Ti voglio bene", "Ich hab dich lieb", "Je t'adore",
-  "Eu adoro-te", "Jeg elsker deg", "Jag älskar dig så", "Minä rakastan sinua niin",
-  "Сені сүйемін", "Мен сени жакшы көрөм", "Təsnif edirəm", "Seni sevirem"
+  "Ma armastan sind", "Rakastan sinua", "Ljubim te", "Milujem ťa",
+  "Szeretlek", "Te iubesc mult", "Saya sayang awak", "Aishiteru",
+  "Wo ai ni", "Ngo oi ney", "Kimi o aishiteru", "Ek is lief vir jou",
+  "T'estimo", "Ik zie je graag", "Te quiero", "Te adoro", "Ti voglio bene",
+  "Ich hab dich lieb", "Je t'adore", "Eu adoro-te", "Jeg elsker deg",
+  "Jag älskar dig så", "Minä rakastan sinua niin", "Сені сүйемін",
+  "Мен сени жакшы көрөм", "Seni sevirem", "Volim te puno"
 ];
 
 const loader = document.getElementById('loader');
-const loadingText = document.getElementById('loading-text');
 const loadedText = document.getElementById('loaded-text');
 const startBtn = document.getElementById('start-btn');
 const stage = document.getElementById('stage');
@@ -202,41 +205,130 @@ const replayBtn = document.getElementById('replay');
 let running = false;
 let started = false;
 
-// Параметрическая формула сердца
+/* Параметрическая формула сердца (та же, что у SVG-контура) */
 function heartPoint(t, scale) {
   const x = 16 * Math.pow(Math.sin(t), 3);
   const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+  return { x: x * scale, y: y * scale };
+}
+
+/* Центр и масштаб — общие для слов и SVG */
+function getHeartTransform() {
+  const minDim = Math.min(window.innerWidth, window.innerHeight);
+  const scale = minDim / 40;           // размер сердца
   return {
-    x: window.innerWidth / 2 + x * scale,
-    y: window.innerHeight / 2 + y * scale
+    cx: window.innerWidth / 2,
+    cy: window.innerHeight / 2,
+    scale: scale
   };
 }
 
-function getScale() {
-  const minDim = Math.min(window.innerWidth, window.innerHeight);
-  return minDim / 38; // крупнее сердце, слова плотно по краю
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* Проверка перекрытий среди всех размещённых слов */
+function hasOverlap(boxes, candidate, pad = 2) {
+  for (const b of boxes) {
+    if (!(candidate.right + pad < b.left ||
+          candidate.left - pad > b.right ||
+          candidate.bottom + pad < b.top ||
+          candidate.top - pad > b.bottom)) {
+      return true;
+    }
+  }
+  return false;
 }
 
-function sleep(ms) {
-  return new Promise(r => setTimeout(r, ms));
+/* Размещение слов по контуру сердца с проверкой читаемости и неперекрытия */
+async function placeWords() {
+  stage.querySelectorAll('.word').forEach(el => el.remove());
+
+  const { cx, cy, scale } = getHeartTransform();
+  const total = phrases.length;
+  const placedBoxes = [];
+  const pending = [];
+
+  // Первый проход: вычисляем позиции и размеры
+  for (let i = 0; i < total; i++) {
+    const t = (i / total) * Math.PI * 2;
+    const p = heartPoint(t, scale);
+
+    const el = document.createElement('div');
+    el.className = 'word';
+    el.textContent = phrases[i];
+    el.style.left = '0px';
+    el.style.top = '0px';
+    el.style.visibility = 'hidden';
+    stage.appendChild(el);
+
+    const rect = el.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+
+    const x = cx + p.x;
+    const y = cy + p.y;
+
+    const box = {
+      left: x - w / 2,
+      right: x + w / 2,
+      top: y - h / 2,
+      bottom: y + h / 2
+    };
+
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.visibility = 'visible';
+
+    if (!hasOverlap(placedBoxes, box)) {
+      placedBoxes.push(box);
+      pending.push({ el, box, x, y, t });
+    } else {
+      // если перекрытие — временно скрываем и позже попробуем сдвинуть
+      pending.push({ el, box, x, y, t, overlap: true });
+    }
+  }
+
+  // Второй проход: для перекрывающихся пробуем сдвинуть по нормали наружу/внутрь
+  for (const item of pending) {
+    if (!item.overlap) continue;
+    let ok = false;
+    for (const shift of [6, -6, 12, -12, 18, -18]) {
+      const nx = Math.cos(item.t) * shift;
+      const ny = Math.sin(item.t) * shift;
+      const x = item.x + nx;
+      const y = item.y + ny;
+      const w = item.box.right - item.box.left;
+      const h = item.box.bottom - item.box.top;
+      const box = { left: x - w/2, right: x + w/2, top: y - h/2, bottom: y + h/2 };
+      if (!hasOverlap(placedBoxes, box)) {
+        item.x = x; item.y = y; item.box = box;
+        item.el.style.left = x + 'px';
+        item.el.style.top = y + 'px';
+        placedBoxes.push(box);
+        ok = true;
+        break;
+      }
+    }
+    if (!ok) {
+      // если всё равно перекрывается — убираем, чтобы не портить читаемость
+      item.el.remove();
+    }
+  }
+
+  // Финальная проверка читаемости: слова должны быть внутри экрана
+  const visibleWords = [];
+  for (const item of pending) {
+    if (!item.el.isConnected) continue;
+    const r = item.el.getBoundingClientRect();
+    if (r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight) {
+      visibleWords.push(item.el);
+    } else {
+      item.el.remove();
+    }
+  }
+
+  // Возвращаем порядок слов по контуру для анимации
+  return pending.filter(p => p.el.isConnected).sort((a, b) => a.t - b.t);
 }
-
-// Логика экрана загрузки
-setTimeout(() => {
-  loadedText.classList.add('show');
-}, 2000);
-
-setTimeout(() => {
-  startBtn.classList.add('visible');
-}, 3200);
-
-startBtn.addEventListener('click', () => {
-  if (started) return;
-  started = true;
-  loader.classList.add('hidden');
-  stage.classList.add('active');
-  runAnimation();
-});
 
 async function runAnimation() {
   if (running) return;
@@ -244,27 +336,14 @@ async function runAnimation() {
   replayBtn.classList.remove('visible');
   heartSvg.classList.remove('visible');
 
-  document.querySelectorAll('.word').forEach(el => el.remove());
-
-  const scale = getScale();
-  const total = phrases.length;
-  // Плотное появление по кругу
-  const stepDelay = 90;
+  const items = await placeWords();
+  const total = items.length;
+  const stepDelay = Math.max(50, 4200 / total);
 
   for (let i = 0; i < total; i++) {
-    const t = (i / total) * Math.PI * 2;
-    const pos = heartPoint(t, scale);
-
-    const el = document.createElement('div');
-    el.className = 'word';
-    el.textContent = phrases[i];
-    el.style.left = pos.x + 'px';
-    el.style.top = pos.y + 'px';
-    stage.appendChild(el);
-
-    requestAnimationFrame(() => el.classList.add('show'));
-    setTimeout(() => el.classList.add('pink'), 700);
-
+    const el = items[i].el;
+    el.classList.add('show');
+    setTimeout(() => el.classList.add('pink'), 650);
     await sleep(stepDelay);
   }
 
@@ -273,6 +352,18 @@ async function runAnimation() {
   replayBtn.classList.add('visible');
   running = false;
 }
+
+/* Логика загрузки */
+setTimeout(() => loadedText.classList.add('show'), 2000);
+setTimeout(() => startBtn.classList.add('visible'), 3200);
+
+startBtn.addEventListener('click', () => {
+  if (started) return;
+  started = true;
+  loader.classList.add('hidden');
+  stage.classList.add('active');
+  runAnimation();
+});
 
 replayBtn.addEventListener('click', runAnimation);
 </script>
