@@ -33,14 +33,10 @@
     box-sizing: border-box;
     transition: opacity 0.7s ease, visibility 0.7s;
   }
-  #loader.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
   #loading-text {
-    color: #ffffff;
+    color: #fff;
     font-size: clamp(18px, 5.5vw, 24px);
     font-weight: 600;
     letter-spacing: 1px;
@@ -56,10 +52,7 @@
     transition: opacity 0.5s ease, transform 0.5s ease;
     min-height: 22px;
   }
-  #loaded-text.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  #loaded-text.show { opacity: 1; transform: translateY(0); }
 
   #start-btn {
     margin-top: 26px;
@@ -77,14 +70,8 @@
     box-shadow: 0 0 22px rgba(255, 105, 180, 0.65);
     pointer-events: none;
   }
-  #start-btn.visible {
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
-  }
-  #start-btn:active {
-    transform: scale(0.95);
-  }
+  #start-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+  #start-btn:active { transform: scale(0.95); }
 
   #canvas {
     position: fixed;
@@ -95,9 +82,7 @@
     opacity: 0;
     transition: opacity 0.8s ease;
   }
-  #canvas.active {
-    opacity: 1;
-  }
+  #canvas.active { opacity: 1; }
 
   #replay {
     position: fixed;
@@ -118,10 +103,7 @@
     pointer-events: none;
     z-index: 10;
   }
-  #replay.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  #replay.visible { opacity: 1; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -139,7 +121,16 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-// Только «Я тебя люблю» на разных языках
+// Центральные слова (в первую очередь в середине)
+const centerPhrases = [
+  "Я люблю тебя", "Я тебя люблю", "Люблю тебя", "Очень тебя люблю",
+  "I love you", "Je t'aime", "Te amo", "Ich liebe dich", "Ti amo", "Eu te amo",
+  "愛してる", "사랑해", "أحبك", "Σ'αγαπώ", "Ik hou van je", "Kocham cię",
+  "Miluji tě", "Seni seviyorum", "Mahal kita", "Saya cinta kamu", "Volim te",
+  "Te iubesc", "Jeg elsker dig", "Jag älskar dig", "Minä rakastan sinua"
+];
+
+// Остальные переводы «Я тебя люблю» для краёв и заполнения
 const phrases = [
   "Я тебя люблю", "Я люблю тебя", "Люблю тебя", "Очень тебя люблю",
   "Я цябе кахаю", "Я кахаю цябе", "Я тебе кохаю", "Я кохаю тебе",
@@ -313,6 +304,7 @@ function dedupePhrases(arr) {
 }
 
 const uniquePhrases = dedupePhrases(phrases);
+const uniqueCenterPhrases = dedupePhrases(centerPhrases);
 
 async function layoutWords() {
   const { w: vw, h: vh } = resizeCanvases();
@@ -340,18 +332,15 @@ async function layoutWords() {
   const yBotPx = cy + yMax * unit;
   const heartHpx = yBotPx - yTopPx;
 
-  // Базовый шрифт (как в референсе — достаточно крупный и читаемый)
   const fs = Math.max(7.5, Math.min(14, heartHpx / 22));
   currentFs = fs;
   const fontStr = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
 
-  // Вертикальные метрики строки
   const maxAsc = fs * 0.82;
   const maxDesc = fs * 0.24;
   const lineGap = Math.max(1.4, fs * 0.28);
   const rowH = maxAsc + maxDesc + lineGap;
 
-  // Измеряем слова
   ctx.save();
   ctx.font = fontStr;
   ctx.textAlign = 'left';
@@ -378,12 +367,10 @@ async function layoutWords() {
   }
   ctx.restore();
 
-  // Разделяем на короткие/средние/длинные для аккуратного подбора
   const sortedShort = [...measured].sort((a, b) => a.inkW - b.inkW);
   const shortest = sortedShort[0];
   let poolIdx = 0;
 
-  // Сколько строк помещается по высоте
   const numRows = Math.max(1, Math.floor((heartHpx - maxAsc - maxDesc) / rowH) + 1);
   const actualRowH = numRows > 1 ? (heartHpx - maxAsc - maxDesc) / (numRows - 1) : 0;
 
@@ -402,14 +389,12 @@ async function layoutWords() {
 
       let score = 0;
       if (isFirst) {
-        // Первое слово: не слишком короткое и не на всю строку, если строка широкая
         if (W > fs * 8) {
           if (c.inkW < W * 0.12) score += (W * 0.12 - c.inkW) * 2;
           if (c.inkW > W * 0.55) score += (c.inkW - W * 0.55) * 2;
         }
       } else {
         const left = remainingW - c.inkW;
-        // Предпочитаем слово, которое аккуратно завершает строку
         if (left <= wordGap * 2.2) {
           score -= 1000 - left;
         } else if (c.inkW < fs * 1.5) {
@@ -417,7 +402,6 @@ async function layoutWords() {
         }
       }
 
-      // Небольшая вариативность, чтобы слова не шли одним порядком
       score += k * 0.01;
       if (score < bestScore) {
         bestScore = score;
@@ -433,12 +417,10 @@ async function layoutWords() {
     return null;
   }
 
-  // Упаковка одной полосы (строки) в пределах [x0, x1]
   function packRowSpan(x0, x1, rowUsed) {
     const W = x1 - x0;
     if (W < shortest.inkW * 0.9) return [];
 
-    // Если влезает ровно одно слово — ищем ближайшее по ширине (не растягиваем буквы!)
     if (W < shortest.inkW * 1.4) {
       let best = shortest;
       let diffBest = Infinity;
@@ -481,15 +463,13 @@ async function layoutWords() {
     const freeSpace = W - totalWordW;
 
     if (k === 1) {
-      // Центрируем одно слово в полосе, не искажая пропорции
       const pad = Math.max(0, (freeSpace) / 2);
       return [{ word: chosen[0], gapAfter: 0, centerShift: pad }];
     }
 
-    // Равномерно распределяем промежутки (как в референсе), без растягивания самих букв
     const gap = Math.min(freeSpace / (k - 1), wordGap * 2.5);
     const usedTotal = totalWordW + gap * (k - 1);
-    const extra = Math.max(0, W - usedTotal) / 2; // небольшой центрирующий отступ
+    const extra = Math.max(0, W - usedTotal) / 2;
 
     const out = [];
     for (let i = 0; i < k; i++) {
@@ -560,26 +540,58 @@ async function layoutWords() {
     }
   }
 
+  // === Центральные слова: заменяем ближайшие к центру на «Я люблю тебя» ===
+  const centerX = cx;
+  const centerY = cy + (yMin + yMax) * 0.5 * unit; // чуть выше геометрического центра (макушка долей)
+
+  // Сортируем индексы слов по близости к вертикальной оси и центру
+  const byCenterDist = placedWords
+    .map((w, idx) => ({
+      idx,
+      dx: Math.abs(w.inkCenterX - centerX),
+      dy: Math.abs(w.baselineY - centerY),
+      dist: Math.hypot((w.inkCenterX - centerX) * 0.6, (w.baselineY - centerY) * 0.35)
+    }))
+    .sort((a, b) => a.dist - b.dist);
+
+  // Заменяем самые центральные слова на фразы «Я люблю тебя» из центрального набора
+  const centerCount = Math.min(12, byCenterDist.length, uniqueCenterPhrases.length);
+  for (let i = 0; i < centerCount; i++) {
+    const target = placedWords[byCenterDist[i].idx];
+    const newText = uniqueCenterPhrases[i % uniqueCenterPhrases.length];
+    const m = ctx.measureText ? null : null; // размер оставляем в допустимых пределах
+    target.text = newText;
+    // Пересчитаем ширину/границы не нужно жёстко — оставим позицию и слегка центрируем
+    target.isCenter = true;
+  }
+
   // === ПОРЯДОК ПОЯВЛЕНИЯ ===
-  // 1) сначала края с двух сторон (левая и правая кромки),
-  // 2) затем волна идёт внутрь к середине.
+  // 1) Края с двух сторон СНИЗУ ВВЕРХ
+  // 2) После краёв — середина (и центральные «Я люблю тебя»)
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanW / 2);
     const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
-    w.side = w.inkCenterX < w.spanCenterX ? 0 : 1; // левая/правая сторона
-    // waveLevel: 0 = самый край, 1 = середина
-    w.waveLevel = 1 - distFromCenter;
-    // лёгкий сдвиг по вертикали, чтобы волна шла естественно
-    w.waveLevel += (w.row / Math.max(1, numRows)) * 0.04;
+    w.side = w.inkCenterX < w.spanCenterX ? 0 : 1;
+
+    // Высота в нормированном виде 0..1 (0 = самый низ, 1 = самый верх)
+    const yNorm01 = 1 - (w.baselineY - yTopPx) / Math.max(1, heartHpx);
+
+    // Края: distFromCenter близко к 1. Сначала края (waveLevel ~0), затем середина (waveLevel ~1)
+    const edgeLayer = (1 - distFromCenter); // 0 = край, 1 = центр
+    // Снизу вверх: добавляем (1 - yNorm01) к приоритету
+    w.waveLevel = edgeLayer * 1.0 + (1 - yNorm01) * 0.18;
+    w.isCenter = w.isCenter || false;
   }
 
+  // Если слово в самом центре — пусть появляется последним (в середине)
   placedWords.sort((a, b) => {
     const d = a.waveLevel - b.waveLevel;
     if (Math.abs(d) > 0.015) return d;
-    return (a.side - b.side) || (a.row - b.row) || (a.col - b.col);
+    // Внутри одного уровня: сначала левая/правая сторона попеременно, снизу вверх
+    return (b.baselineY - a.baselineY) || (a.side - b.side);
   });
 
-  // Параметры случайного белого мерцания
+  // Мерцание
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
     w.twinkleOffset = Math.random() * 1000;
@@ -603,7 +615,6 @@ function lerp(a, b, t) {
   return a + (b - a) * Math.max(0, Math.min(1, t));
 }
 
-// Цвета оставляем прежними: белый -> розовый неон
 function drawWordOn(c, item, options) {
   const { scaleMul = 1, color = '#ff69b4', glowColor = 'rgba(255,105,180,0.9)', glowBlur = 0 } = options || {};
 
@@ -649,7 +660,6 @@ function renderFrame(now) {
   const total = placedWords.length || 1;
   const elapsed = now - animStartTime;
 
-  // Фоновое сердце (лёгкий розовый контур, как раньше)
   if (heartAlpha > 0.004) {
     ctx.save();
     drawHeartPathOn(ctx);
@@ -663,12 +673,10 @@ function renderFrame(now) {
     ctx.restore();
   }
 
-  // Уже поселившиеся слова
   if (settledCount > 0) {
     ctx.drawImage(settledCanvas, 0, 0, vw, vh);
   }
 
-  // Появляющиеся слова
   for (let i = settledCount; i < total; i++) {
     const item = placedWords[i];
     const appearStart = item.orderIdx * animStep;
@@ -692,7 +700,6 @@ function renderFrame(now) {
     });
   }
 
-  // Переносим полностью проявившиеся слова в settledCanvas
   while (settledCount < total) {
     const s = placedWords[settledCount];
     const sPinkEnd = s.orderIdx * animStep + 340 + 500;
@@ -704,13 +711,11 @@ function renderFrame(now) {
     }
   }
 
-  // Проявление фонового контура после заполнения
   if (elapsed > allWordsEndTime) {
     const t = Math.min(1, (elapsed - allWordsEndTime) / 1000);
     heartAlpha = lerp(0, 0.55, t);
   }
 
-  // Мерцание белым: когда всё заполнено, случайные слова вспыхивают белым на ~1 сек
   if (elapsed > allWordsEndTime + 400) {
     for (let i = 0; i < total; i++) {
       const item = placedWords[i];
