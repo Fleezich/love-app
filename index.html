@@ -33,20 +33,15 @@
     box-sizing: border-box;
     transition: opacity 0.7s ease, visibility 0.7s;
   }
-  #loader.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
   #loading-text {
-    color: #ffffff;
+    color: #fff;
     font-size: clamp(18px, 5.5vw, 24px);
     font-weight: 600;
     letter-spacing: 1px;
     margin-bottom: 10px;
   }
-
   #loaded-text {
     color: #ff2a2a;
     font-size: clamp(13px, 4vw, 17px);
@@ -56,10 +51,7 @@
     transition: opacity 0.5s ease, transform 0.5s ease;
     min-height: 22px;
   }
-  #loaded-text.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  #loaded-text.show { opacity: 1; transform: translateY(0); }
 
   #start-btn {
     margin-top: 26px;
@@ -77,14 +69,8 @@
     box-shadow: 0 0 22px rgba(255, 105, 180, 0.65);
     pointer-events: none;
   }
-  #start-btn.visible {
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
-  }
-  #start-btn:active {
-    transform: scale(0.95);
-  }
+  #start-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+  #start-btn:active { transform: scale(0.95); }
 
   #canvas {
     position: fixed;
@@ -95,9 +81,7 @@
     opacity: 0;
     transition: opacity 0.8s ease;
   }
-  #canvas.active {
-    opacity: 1;
-  }
+  #canvas.active { opacity: 1; }
 
   #replay {
     position: fixed;
@@ -118,10 +102,7 @@
     pointer-events: none;
     z-index: 10;
   }
-  #replay.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  #replay.visible { opacity: 1; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -137,10 +118,7 @@
 
 <script>
 const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
+if (tg) { tg.ready(); tg.expand(); }
 
 const phrases = [
   "Я тебя люблю", "I love you", "Je t'aime", "Te amo", "Ich liebe dich",
@@ -185,7 +163,13 @@ const phrases = [
   "Ti amo tanto", "Ich liebe dich so", "Ik hou van jou", "أنا أحبك",
   "Я люблю тебя", "Я кахаю цябе", "Я кохаю тебе", "Сағындым сені",
   "Би чамайг хайртай", "Tôi yêu em", "Em yêu anh nhiều", "ฉันรักเธอมาก",
-  "愛してるよ", "爱", "사랑", "J'aime", "Love", "Te amo"
+  "愛してるよ", "爱", "사랑", "J'aime", "Love", "Te amo",
+  "Люблю", "Кохаю", "Кохання", "Сердце", "Ты моё всё", "Ты солнце",
+  "Моё сердце", "Навсегда", "Ты и я", "Только ты", "С тобой", "Ты лучший",
+  "Ты лучшая", "Ты чудо", "Мой мир", "Моя жизнь", "Моё счастье", "Моя любовь",
+  "Будь со мной", "Рядом", "Обнимаю", "Целую", "Скучаю", "Жду",
+  "Ты мой", "Ты моя", "Родной", "Родная", "Солнышко", "Зайка",
+  "Котёнок", "Ангел", "Мечта", "Судьба", "Счастье", "Любовь"
 ];
 
 const loader = document.getElementById('loader');
@@ -204,7 +188,6 @@ let heartPtsPx = [];
 let heartAlpha = 0;
 let animStartTime = 0;
 let currentFs = 10;
-let twinkleStart = 0;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -263,7 +246,7 @@ const FONT_STACK = `"Segoe UI", "Noto Sans", "Noto Sans Arabic", "Noto Sans Deva
 async function layoutWords() {
   const { w: vw, h: vh } = resizeCanvas();
 
-  const heartW = Math.min(vw * 0.92, vh * 0.68);
+  const heartW = Math.min(vw * 0.94, vh * 0.70);
   const unit = heartW / 32;
   const cx = vw / 2;
   const cy = vh / 2;
@@ -280,7 +263,10 @@ async function layoutWords() {
     y: cy + p.y * unit
   }));
 
-  let fs = Math.max(8, Math.min(15, heartW / 36));
+  const heartHpx = (yMax - yMin) * unit;
+
+  // Подбираем fs так, чтобы строки были максимально плотными, но читаемыми
+  let fs = Math.max(6, Math.min(14, heartW / 45));
 
   function measureAll(fontSize) {
     ctx.font = `700 ${fontSize.toFixed(2)}px ${FONT_STACK}`;
@@ -290,18 +276,20 @@ async function layoutWords() {
       const m = ctx.measureText(text);
       if (m.actualBoundingBoxAscent) maxAsc = Math.max(maxAsc, m.actualBoundingBoxAscent);
       if (m.actualBoundingBoxDescent) maxDesc = Math.max(maxDesc, m.actualBoundingBoxDescent);
-      return { text, w: Math.max(m.width, 6) };
+      return { text, w: Math.max(m.width, 4) };
     });
-    return { items, rowH: maxAsc + maxDesc + 1.2 };
+    return { items, rowH: maxAsc + maxDesc + 1.0 };
   }
 
   let measured = measureAll(fs);
-  const heartHpx = (yMax - yMin) * unit;
-  const desiredRows = 28;
-  fs = Math.max(7.5, Math.min(15, heartHpx / (desiredRows * 1.22)));
-  measured = measureAll(fs);
-
   let rowH = measured.rowH;
+
+  // Увеличиваем плотность: стремимся к ~40 строкам
+  const desiredRows = 40;
+  fs = Math.max(6, Math.min(14, heartHpx / (desiredRows * 1.12)));
+  measured = measureAll(fs);
+  rowH = measured.rowH;
+
   const wordPoolBase = measured.items;
 
   const shortList = [...wordPoolBase].sort((a, b) => a.w - b.w);
@@ -314,7 +302,7 @@ async function layoutWords() {
     if (preferShort) {
       for (let i = shortPtr; i < shortList.length; i++) {
         const cand = shortList[i];
-        if (cand.w >= spanW * 0.45 && cand.w <= spanW * 1.35) {
+        if (cand.w >= spanW * 0.35 && cand.w <= spanW * 1.35) {
           shortPtr = (i + 1) % shortList.length;
           return cand;
         }
@@ -325,7 +313,7 @@ async function layoutWords() {
     } else {
       for (let i = longPtr; i < longList.length; i++) {
         const cand = longList[i];
-        if (cand.w <= spanW * 1.1) {
+        if (cand.w <= spanW * 1.15) {
           longPtr = (i + 1) % longList.length;
           return cand;
         }
@@ -345,11 +333,11 @@ async function layoutWords() {
     const yPx = cy + yNorm * unit;
 
     for (const [a, b] of intervals) {
-      const padX = Math.max(1.5, fs * 0.12);
+      const padX = Math.max(0.8, fs * 0.08);
       const x0 = cx + a * unit + padX;
       const x1 = cx + b * unit - padX;
       const W = x1 - x0;
-      if (W < fs * 1.1) continue;
+      if (W < fs * 0.8) continue;
       spans.push({ row: r, y: yPx, x0, x1, w: W, items: [], rowCenterX: (x0 + x1) / 2 });
     }
   }
@@ -357,21 +345,21 @@ async function layoutWords() {
   for (const span of spans) {
     const W = span.w;
 
-    if (W < fs * 5.5) {
+    if (W < fs * 4.5) {
       const wItem = takeWordForWidth(W, true);
       span.items.push({ ...wItem, sx: W / wItem.w, gap: 0 });
     } else {
-      const minGap = Math.max(2, fs * 0.25);
-      const targetMin = W * 0.82;
-      const targetMax = W * 1.02;
+      const minGap = Math.max(1, fs * 0.18);
+      const targetMin = W * 0.85;
+      const targetMax = W * 1.03;
       const group = [];
       let sumW = 0;
       let safety = 0;
-      while (safety < 12) {
+      while (safety < 15) {
         const cand = takeWordForWidth(W, false);
         const added = cand.w + (group.length > 0 ? minGap : 0);
         if (group.length >= 2 && sumW + added > targetMax) break;
-        if (group.length >= 1 && sumW + added > W * 1.25) break;
+        if (group.length >= 1 && sumW + added > W * 1.3) break;
         group.push(cand);
         sumW += cand.w;
         if (sumW >= targetMin && group.length >= 2) break;
@@ -385,7 +373,7 @@ async function layoutWords() {
 
       const k = group.length;
       if (k === 1) {
-        const sx = W / group[0].w;
+        const sx = Math.min(1.25, W / group[0].w);
         span.items.push({ ...group[0], sx, gap: 0 });
       } else {
         const gapTotal = W - sumW;
@@ -393,7 +381,7 @@ async function layoutWords() {
           const gap = gapTotal / (k - 1);
           for (const it of group) span.items.push({ ...it, sx: 1, gap });
         } else {
-          const sx = Math.max(0.78, (W - (k - 1) * minGap) / sumW);
+          const sx = Math.max(0.72, (W - (k - 1) * minGap) / sumW);
           for (const it of group) span.items.push({ ...it, sx, gap: minGap });
         }
       }
@@ -422,43 +410,28 @@ async function layoutWords() {
         row: span.row,
         col: i,
         spanCenterX: span.rowCenterX,
-        spanWidth: span.w,
-        spanLeft: span.x0,
-        spanRight: span.x1
+        spanWidth: span.w
       });
       cursor += wScaled + it.gap + (k > 1 ? extraGap : 0);
     }
   }
 
-  // Теперь задаём порядок появления: сначала КРАЯ (с двух сторон), потом СЕРЕДИНА
+  // Волна: сначала края (с двух сторон), потом середина
   for (const w of placedWords) {
-    // Нормализованное расстояние от центра строки: 1 = самый край, 0 = середина
     const halfSpan = Math.max(1, w.spanWidth / 2);
-    const distFromCenter = Math.abs(w.x - w.spanCenterX) / halfSpan; // 0..1
-    const edgeScore = 1 - distFromCenter; // 1 = край, 0 = центр
-    w.edgeScore = edgeScore;
-
-    // Для краёв чередуем левую и правую сторону по столбцам, чтобы шло «с двух сторон»
+    const distFromCenter = Math.abs(w.x - w.spanCenterX) / halfSpan;
     w.side = w.x < w.spanCenterX ? 0 : 1;
-
-    // Глубина проникновения от края внутрь: 0 = внешний край, 1 = середина
-    w.depth = distFromCenter; // наоборот: 1 = край
-    // Нам нужен «уровень волны»: сначала depth=1 (края), потом depth=0 (центр)
-    w.waveLevel = 1 - distFromCenter; // 0 = край (раньше), 1 = центр (позже)
-    // Добавим небольшую вариацию по вертикали, чтобы волна шла естественно
-    w.waveLevel += (w.row / Math.max(1, placedWords.length)) * 0.08;
+    w.waveLevel = 1 - distFromCenter;
+    w.waveLevel += (w.row / Math.max(1, totalRows)) * 0.08;
   }
 
-  // Сортируем по волне: сначала края (waveLevel ~0), затем середина (waveLevel ~1)
   placedWords.sort((a, b) => {
     if (Math.abs(a.waveLevel - b.waveLevel) > 0.02) {
       return a.waveLevel - b.waveLevel;
     }
-    // внутри одного уровня — сначала левая и правая стороны попеременно
     return (a.side - b.side) || (a.row - b.row) || (a.x - b.x);
   });
 
-  // Присваиваем индекс появления и случайные слова для мерцания
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
     w.twinkleOffset = Math.random() * Math.PI * 2;
@@ -489,12 +462,12 @@ function renderFrame(now) {
   if (heartAlpha > 0.005) {
     ctx.save();
     drawHeartPath();
-    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.18})`;
+    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.14})`;
     ctx.fill();
-    ctx.lineWidth = Math.max(1.5, currentFs * 0.14);
-    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.7})`;
-    ctx.shadowColor = 'rgba(255, 105, 180, 0.8)';
-    ctx.shadowBlur = 16;
+    ctx.lineWidth = Math.max(1.2, currentFs * 0.12);
+    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.65})`;
+    ctx.shadowColor = 'rgba(255, 105, 180, 0.75)';
+    ctx.shadowBlur = 14;
     ctx.stroke();
     ctx.restore();
   }
@@ -503,10 +476,9 @@ function renderFrame(now) {
 
   const total = placedWords.length || 1;
   const elapsed = now - animStartTime;
-  const step = Math.max(16, 4200 / total);
+  const step = Math.max(10, 4200 / total);
   const allWordsEnd = total * step + 600;
 
-  // Мерцание начинается после полного заполнения
   const twinkleActive = elapsed > allWordsEnd;
 
   ctx.textAlign = 'center';
@@ -518,25 +490,22 @@ function renderFrame(now) {
     const appearStart = i * step;
     if (elapsed < appearStart) continue;
 
-    const appearT = Math.min(1, (elapsed - appearStart) / 260);
-    const pinkStart = appearStart + 480;
-    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 650));
+    const appearT = Math.min(1, (elapsed - appearStart) / 220);
+    const pinkStart = appearStart + 420;
+    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 600));
 
     const alpha = appearT;
-    const pop = lerp(0.7, 1, appearT);
+    const pop = lerp(0.72, 1, appearT);
 
     let r = 255;
     let g = Math.round(lerp(255, 105, pinkT));
     let b = Math.round(lerp(255, 180, pinkT));
 
-    // Мерцание белым после заполнения
     let glowWhite = 0;
     if (twinkleActive) {
-      // Каждое слово мигает белым примерно раз в 4-7 секунд на 1 секунду
       const period = 3500 + item.twinklePhase * 3000;
       const localT = ((now - allWordsEnd) + item.twinkleOffset * 1000) % period;
       if (localT < 1000) {
-        // плавное появление и исчезание белого
         const k = Math.sin((localT / 1000) * Math.PI);
         glowWhite = Math.max(0, k);
       }
@@ -555,13 +524,13 @@ function renderFrame(now) {
 
     if (glowWhite > 0.1) {
       ctx.shadowColor = `rgba(255, 255, 255, ${glowWhite * 0.95})`;
-      ctx.shadowBlur = 14 * glowWhite;
+      ctx.shadowBlur = 12 * glowWhite;
     } else if (pinkT > 0.08) {
       ctx.shadowColor = `rgba(255, 105, 180, ${pinkT * 0.95})`;
-      ctx.shadowBlur = 9 * pinkT;
+      ctx.shadowBlur = 7 * pinkT;
     } else {
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
-      ctx.shadowBlur = 3;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.4)';
+      ctx.shadowBlur = 2;
     }
 
     ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 1)`;
@@ -570,11 +539,11 @@ function renderFrame(now) {
   }
 
   if (elapsed > allWordsEnd) {
-    const t = Math.min(1, (elapsed - allWordsEnd) / 1200);
+    const t = Math.min(1, (elapsed - allWordsEnd) / 1100);
     heartAlpha = lerp(0, 0.55, t);
   }
 
-  if (elapsed > allWordsEnd + 1400 && !replayBtn.classList.contains('visible')) {
+  if (elapsed > allWordsEnd + 1200 && !replayBtn.classList.contains('visible')) {
     replayBtn.classList.add('visible');
   }
 
