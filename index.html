@@ -61,28 +61,27 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-// Простые письменности + несколько русских «Я люблю тебя»
-const phrases = [
-  "Я тебя люблю", "Я люблю тебя", "Люблю тебя", "Очень тебя люблю",
-  "I love you", "Love you", "I love you so much", "I really love you",
-  "Je t'aime", "Je t'aime fort", "Je t'aime beaucoup", "Je t'adore",
-  "Te amo", "Te quiero", "Yo te amo", "Te amo mucho", "Te quiero mucho",
-  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb",
-  "Ti amo", "Io ti amo", "Ti amo tanto", "Ti voglio bene",
-  "Eu te amo", "Eu amo você", "Amo-te",
-  "愛してる", "愛してるよ", "愛してます", "あなたを愛してる",
-  "사랑해", "사랑해요", "너를 사랑해", "널 사랑해",
-  "Σ'αγαπώ", "Σε αγαπώ", "Εγώ σ'αγαπώ",
-  "Ik hou van je", "Ik hou van jou",
+// Зарезервированные русские фразы (ровно 3)
+const reservedRussian = ["Я люблю тебя", "Я тебя люблю", "Очень тебя люблю"];
+
+// Большой список уникальных переводов «Я люблю тебя» (латиница, кириллица, греческий, CJK, корейский и др. простые)
+const phrasesRaw = [
+  // Европа / латиница
+  "I love you", "Love you", "I love you so much", "I really love you", "I adore you",
+  "Je t'aime", "Je t'aime fort", "Je t'aime beaucoup", "Je t'adore", "Moi je t'aime",
+  "Te amo", "Te quiero", "Yo te amo", "Te amo mucho", "Te quiero mucho", "Te adoro",
+  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb", "Ich hab dich lieb",
+  "Ti amo", "Io ti amo", "Ti amo tanto", "Ti voglio bene", "Ti voglio tanto bene",
+  "Eu te amo", "Eu amo você", "Amo-te", "Eu te amo muito",
+  "Ik hou van je", "Ik hou van jou", "Ik zie je graag",
   "Kocham cię", "Ja cię kocham", "Kocham cię bardzo",
-  "Miluji tě", "Miluju tě", "Já miluji tě",
-  "Seni seviyorum", "Seni çok seviyorum",
-  "Mahal kita", "Mahal na mahal kita", "Iniibig kita",
-  "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu",
+  "Miluji tě", "Miluju tě", "Já miluji tě", "Miluji tě moc",
+  "Seni seviyorum", "Seni çok seviyorum", "Seni sev",
+  "Mahal kita", "Mahal na mahal kita", "Iniibig kita", "Minamahal kita",
+  "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu", "Saya cinta padamu",
   "Nakupenda", "Ninakupenda",
   "Volim te", "Ja te volim", "Volim te jako", "Volim te puno",
-  "Волим те", "Ја те волим", "Ljubim te",
-  "Te iubesc", "Eu te iubesc", "Te iubesc mult",
+  "Te iubesc", "Eu te iubesc", "Te iubesc mult", "Te iubesc enorm",
   "Jeg elsker dig", "Jeg elsker deg",
   "Jag älskar dig", "Jag älskar dig så", "Eg elskar deg",
   "Minä rakastan sinua", "Rakastan sinua",
@@ -90,8 +89,6 @@ const phrases = [
   "Es tevi mīlu", "Ma armastan sind",
   "Szeretlek", "Szeretlek nagyon", "T'estimo",
   "Te dua", "Të dua", "Te dua shumë",
-  "მე შენ მიყვარხარ", "მიყვარხარ", "Ես քեզ սիրում եմ",
-  "我爱你", "我愛你",
   "Aku tresna karo kowe", "Abdi bogoh ka anjeun",
   "Ako'y nagmamahal sa iyo", "Ou te alofa ia te oe",
   "Ke aloha au iā ʻoe", "Aloha wau iā ʻoe",
@@ -103,19 +100,40 @@ const phrases = [
   "Mwen renmen ou", "Mwen damou pou ou",
   "Mi amas vin", "Mi tre amas vin",
   "Ég elska þig", "Ek is lief vir jou", "Ek het jou lief",
-  "Обичам те", "Аз те обичам", "Обожавам те",
-  "Те сакам", "Јас те сакам",
-  "Ľúbim ťa", "Milujem ťa", "Ndinokuda", "Nakukunda",
-  "Nalingi yo", "Main tumse pyar karta hoon",
-  "Ami tomake bhalobashi", "Aishiteru", "Kimi o aishiteru",
+  "Ndinokuda", "Nakukunda", "Nalingi yo",
+  "Main tumse pyar karta hoon",
+  "Ami tomake bhalobashi",
+  "Aishiteru", "Kimi o aishiteru",
   "Saranghae", "Saranghaeyo", "Neoreul saranghae",
-  "Wo ai ni", "Ngo oi nei", "Uhibbuka", "Ana uhibbuka",
+  "Wo ai ni", "Ngo oi nei",
+  "Uhibbuka", "Ana uhibbuka",
   "Chan rak khun", "Phom rak khun", "Chan rak theu",
   "Saya cinta awak", "Aku cinta awak", "Saya sayang awak",
-  "Ya tebya lyublyu", "Lyublyu tebya"
+  "Ya tebya lyublyu", "Lyublyu tebya",
+  // Кириллица (близкие языки)
+  "Я цябе кахаю", "Я кахаю цябе", "Я тебе кохаю", "Я кохаю тебе",
+  "Мен сени сүйемін", "Сені сүйемін", "Би чамд хайртай",
+  "Волим те", "Ја те волим", "Ljubim te",
+  "Обичам те", "Аз те обичам", "Обожавам те",
+  "Те сакам", "Јас те сакам",
+  "Ľúbim ťa", "Milujem ťa",
+  // Греческий / грузинский / армянский
+  "Σ'αγαπώ", "Σε αγαπώ", "Εγώ σ'αγαπώ",
+  "მე შენ მიყვარხარ", "მიყვარხარ",
+  "Ես քեզ սիրում եմ",
+  // CJK
+  "愛してる", "愛してるよ", "愛してます", "あなたを愛してる",
+  "사랑해", "사랑해요", "너를 사랑해", "널 사랑해",
+  "我爱你", "我愛你"
 ];
 
-const uniquePhrases = Array.from(new Set(phrases.map(s => s.trim()).filter(Boolean)));
+// Оставляем только 3 русские фразы из reservedRussian, а из общего списка убираем остальные русские
+const blockedRussian = new Set(["Я тебя люблю", "Я люблю тебя", "Люблю тебя", "Очень тебя люблю"]);
+
+const uniquePhrases = Array.from(new Set(phrasesRaw.map(s => s.trim()).filter(Boolean)))
+  .filter(s => !blockedRussian.has(s));
+
+const fullPool = [...reservedRussian, ...uniquePhrases];
 
 const loader = document.getElementById('loader');
 const loadedText = document.getElementById('loaded-text');
@@ -140,7 +158,6 @@ let currentFs = 9;
 let settledCount = 0;
 let lastRenderTime = 0;
 let animStep = 8;
-let edgePhaseEndIndex = 0;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Noto Sans CJK SC", "Noto Sans KR", sans-serif';
@@ -237,23 +254,27 @@ async function layoutWords() {
   ctx.textBaseline = 'alphabetic';
 
   const measured = [];
-  for (const text of uniquePhrases) {
+  for (const text of fullPool) {
     const m = ctx.measureText(text);
     const w = Math.max(m.width, 1.5);
-    measured.push({ text, w });
+    measured.push({ text, w, isReserved: reservedRussian.includes(text) });
   }
   ctx.restore();
 
+  // Сначала отсортируем по ширине для подбора в узкие места
   measured.sort((a, b) => a.w - b.w);
   const shortest = measured[0];
+
+  // Указатель по расширенному пулу (чередуем короткие/средние/длинные)
   let poolIdx = 0;
+  const usedCount = new Map();
 
   const numRows = Math.max(1, Math.floor((heartHpx - rowAsc - rowDesc) / rowH) + 1);
   const actualRowH = numRows > 1 ? (heartHpx - rowAsc - rowDesc) / (numRows - 1) : 0;
 
   const padX = Math.max(1.5, fs * 0.16);
   const minGap = Math.max(2, fs * 0.25);
-  const maxGap = Math.max(minGap, fs * 0.9);
+  const maxGap = Math.max(minGap, fs * 0.85);
 
   function pickWord(remainingW, isFirst, W, rowUsed) {
     const n = measured.length;
@@ -261,11 +282,20 @@ async function layoutWords() {
     let bestScore = Infinity;
 
     for (let k = 0; k < n; k++) {
-      const c = measured[(poolIdx + k) % n];
+      const idx = (poolIdx + k) % n;
+      const c = measured[idx];
       if (rowUsed.has(c.text)) continue;
       if (c.w > remainingW) continue;
 
-      let score = 0;
+      // Предпочитаем слова, которые ещё мало использовались
+      const used = usedCount.get(c.text) || 0;
+      let score = used * 500;
+
+      // Резервированные русские — используем не более 1 раза и не в узких местах
+      if (c.isReserved && (used >= 1 || remainingW < c.w * 1.05)) {
+        continue;
+      }
+
       if (isFirst) {
         if (W > fs * 8) {
           if (c.w < W * 0.12) score += (W * 0.12 - c.w) * 2;
@@ -280,13 +310,14 @@ async function layoutWords() {
       score += k * 0.01;
       if (score < bestScore) {
         bestScore = score;
-        best = { cand: c, idx: (poolIdx + k) % n };
-        if (score <= -999) break;
+        best = { cand: c, idx };
+        if (score <= -999 && used === 0) break;
       }
     }
 
     if (best) {
       poolIdx = (best.idx + 1) % n;
+      usedCount.set(best.cand.text, (usedCount.get(best.cand.text) || 0) + 1);
       return best.cand;
     }
     return null;
@@ -314,11 +345,13 @@ async function layoutWords() {
     }
 
     if (chosen.length === 0) {
+      const fallback = shortest;
+      usedCount.set(fallback.text, (usedCount.get(fallback.text) || 0) + 1);
       return [{
-        word: shortest,
-        finalW: shortest.w,
+        word: fallback,
+        finalW: fallback.w,
         gapAfter: 0,
-        centerShift: Math.max(0, (W - shortest.w) / 2)
+        centerShift: Math.max(0, (W - fallback.w) / 2)
       }];
     }
 
@@ -344,6 +377,7 @@ async function layoutWords() {
     return out;
   }
 
+  // Раскладка
   for (let r = 0; r < numRows; r++) {
     const baselineY = (yTopPx + rowAsc) + r * actualRowH;
     const yCenter = baselineY + (rowDesc - rowAsc) / 2;
@@ -399,9 +433,7 @@ async function layoutWords() {
     }
   }
 
-  // === Двухэтапный порядок появления ===
-  // 1) КРАЯ (внешние 35% ширины полосы) — строго сверху вниз
-  // 2) СЕРЕДИНА — строго сверху вниз
+  // Порядок: сначала края (внешние 35%), строго сверху вниз; затем середина сверху вниз
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanW / 2);
     const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
@@ -413,9 +445,6 @@ async function layoutWords() {
   }
 
   placedWords.sort((a, b) => a.waveLevel - b.waveLevel);
-
-  // Запоминаем, сколько слов относится к краям
-  edgePhaseEndIndex = placedWords.filter(w => w.phase === 0).length;
 
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
