@@ -63,27 +63,25 @@ if (tg) { tg.ready(); tg.expand(); }
 
 const CENTER_RUSSIAN = "Я люблю тебя";
 
-// Расширенный список уникальных переводов «Я люблю тебя»
 const phrasesRaw = [
-  // Латинские языки и варианты
   "I love you", "Love you", "I love you so much", "I really love you", "I adore you",
   "Je t'aime", "Je t'aime fort", "Je t'aime beaucoup", "Je t'adore", "Moi je t'aime",
   "Te amo", "Te quiero", "Yo te amo", "Te amo mucho", "Te quiero mucho", "Te adoro",
-  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb", "Ich hab dich lieb", "Ich liebe dich so",
+  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb", "Ich hab dich lieb",
   "Ti amo", "Io ti amo", "Ti amo tanto", "Ti voglio bene", "Ti voglio tanto bene",
-  "Eu te amo", "Eu amo você", "Amo-te", "Eu te amo muito", "Amo-te muito",
-  "Ik hou van je", "Ik hou van jou", "Ik zie je graag", "Ik hou zoveel van je",
-  "Kocham cię", "Ja cię kocham", "Kocham cię bardzo", "Bardzo cię kocham",
+  "Eu te amo", "Eu amo você", "Amo-te", "Eu te amo muito",
+  "Ik hou van je", "Ik hou van jou", "Ik zie je graag",
+  "Kocham cię", "Ja cię kocham", "Kocham cię bardzo",
   "Miluji tě", "Miluju tě", "Já miluji tě", "Miluji tě moc",
   "Seni seviyorum", "Seni çok seviyorum", "Seni sev",
   "Mahal kita", "Mahal na mahal kita", "Iniibig kita", "Minamahal kita",
-  "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu", "Saya cinta padamu", "Aku cinta padamu",
-  "Nakupenda", "Ninakupenda", "Nakupenda sana",
-  "Volim te", "Ja te volim", "Volim te jako", "Volim te puno", "Volim te mnogo",
-  "Te iubesc", "Eu te iubesc", "Te iubesc mult", "Te iubesc enorm", "Te ador",
-  "Jeg elsker dig", "Jeg elsker deg", "Jeg elsker dig meget",
+  "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu", "Saya cinta padamu",
+  "Nakupenda", "Ninakupenda",
+  "Volim te", "Ja te volim", "Volim te jako", "Volim te puno",
+  "Te iubesc", "Eu te iubesc", "Te iubesc mult", "Te iubesc enorm",
+  "Jeg elsker dig", "Jeg elsker deg",
   "Jag älskar dig", "Jag älskar dig så", "Eg elskar deg",
-  "Minä rakastan sinua", "Rakastan sinua", "Rakastan sinua paljon",
+  "Minä rakastan sinua", "Rakastan sinua",
   "Tave myliu", "Aš tave myliu", "Labai tave myliu",
   "Es tevi mīlu", "Ma armastan sind",
   "Szeretlek", "Szeretlek nagyon", "T'estimo",
@@ -109,29 +107,18 @@ const phrasesRaw = [
   "Chan rak khun", "Phom rak khun", "Chan rak theu",
   "Saya cinta awak", "Aku cinta awak", "Saya sayang awak",
   "Ya tebya lyublyu", "Lyublyu tebya",
-  // Дополнительные короткие/редкие латиницей
-  "Te amo mucho más", "Je t'aime tant", "Ti amo davvero", "Ich liebe dich so sehr",
-  "Miluju tě moc", "Kocham cię nad życie", "Jag älskar dig mycket",
-  "Ik hou van je heel veel", "Te quiero muchísimo", "Eu te amo demais",
-  "Seni seviyorum canım", "Mahal na mahal kita", "Sayang kamu", "Cinta kamu",
-  "Aku sayang awak", "Saya cinta awak", "Volim te puno", "Te iubesc mult",
-  "Szeretlek nagyon", "Ľúbim ťa", "Milujem ťa", "Tave myliu labai",
-  // Кириллица (кроме русского)
   "Я цябе кахаю", "Я кахаю цябе", "Я тебе кохаю", "Я кохаю тебе",
   "Мен сени сүйемін", "Сені сүйемін", "Би чамд хайртай",
   "Волим те", "Ја те волим", "Ljubim te",
   "Обичам те", "Аз те обичам", "Обожавам те",
   "Те сакам", "Јас те сакам",
   "Ľúbim ťa", "Milujem ťa",
-  // Греческий, грузинский, армянский
   "Σ'αγαπώ", "Σε αγαπώ", "Εγώ σ'αγαπώ",
   "მე შენ მიყვარხარ", "მიყვარხარ",
   "Ես քեզ սիրում եմ",
-  // CJK и корейский
   "愛してる", "愛してるよ", "愛してます", "あなたを愛してる",
   "사랑해", "사랑해요", "너를 사랑해", "널 사랑해",
   "我爱你", "我愛你",
-  // Короткие формы
   "Love", "Amor", "Amo", "Liebe", "Amore", "Liefde", "Kärlek", "Elsker", "Rakkaus",
   "Miłość", "Láska", "Ljubav", "Cinta", "Sayang", "Mahal", "Tresna", "Alofa", "Aroha",
   "Ofa", "Sarang", "Ai", "Agapi", "Ero", "Elske", "Älskar", "Elskar", "Ljubim", "Volim",
@@ -162,12 +149,11 @@ let placedWords = [];
 let heartPtsPx = [];
 let heartAlpha = 0;
 let animStartTime = 0;
-let edgePhaseEndTime = 0;
 let allWordsEndTime = 0;
 let currentFs = 9;
 let settledCount = 0;
 let lastRenderTime = 0;
-let animStep = 8;
+let animStep = 4;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Noto Sans CJK SC", "Noto Sans KR", sans-serif';
@@ -232,7 +218,6 @@ async function layoutWords() {
   clearSettledLayer();
   placedWords = [];
 
-  // Адаптация под мобильный экран: сердце занимает ~92% ширины и до 70% высоты
   const heartW = Math.min(vw * 0.92, vh * 0.70);
   const unit = heartW / 32;
   const cx = vw / 2;
@@ -250,7 +235,6 @@ async function layoutWords() {
   const yBotPx = cy + yMax * unit;
   const heartHpx = yBotPx - yTopPx;
 
-  // Подбор шрифта: чуть мельче на мобилке, чтобы рядов было больше и не было наложений
   const fs = Math.max(6.4, Math.min(12.5, heartW / 30));
   currentFs = fs;
   const fontStr = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
@@ -409,9 +393,6 @@ async function layoutWords() {
         const item = packed[i];
         const w = item.word;
 
-        const sx = 1;
-        const sy = 1;
-
         const xOrigin = cursor;
         const inkCenterX = cursor + item.finalW / 2;
 
@@ -419,8 +400,8 @@ async function layoutWords() {
           text: w.text,
           xOrigin,
           baselineY,
-          sx,
-          sy,
+          sx: 1,
+          sy: 1,
           w: item.finalW,
           inkCenterX,
           row: r,
@@ -437,7 +418,7 @@ async function layoutWords() {
     }
   }
 
-  // Центральное русское слово
+  // Русское «Я люблю тебя» в центр
   const centerTargetY = cy + (yMin + yMax) * 0.48 * unit;
   let centerIdx = -1;
   let bestDist = Infinity;
@@ -461,9 +442,7 @@ async function layoutWords() {
     ctx.restore();
 
     let scale = 1;
-    if (centerW > cellW) {
-      scale = cellW / centerW;
-    }
+    if (centerW > cellW) scale = cellW / centerW;
 
     target.text = CENTER_RUSSIAN;
     target.w = centerW * scale;
@@ -474,7 +453,7 @@ async function layoutWords() {
     target.isCenterRus = true;
   }
 
-  // Разделение на фазы: 0 — края (внешние 30% полосы), 1 — середина
+  // Фазы: 0 — края, 1 — середина
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanW / 2);
     const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
@@ -487,13 +466,6 @@ async function layoutWords() {
 
   placedWords.sort((a, b) => a.waveLevel - b.waveLevel);
 
-  const edgeCount = placedWords.filter(w => w.phase === 0).length;
-  const middleCount = placedWords.length - edgeCount;
-
-  // Скорость: края быстро (~2.2с), середина (~2.2с)
-  const edgeStep = edgeCount > 0 ? Math.max(2.2, 2200 / edgeCount) : 4;
-  const middleStep = middleCount > 0 ? Math.max(2.2, 2200 / middleCount) : 4;
-
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
     w.twinkleOffset = Math.random() * 1000;
@@ -501,10 +473,7 @@ async function layoutWords() {
     w.twinkleIsWhite = Math.random() < 0.35;
   });
 
-  const edgeDuration = edgeCount * edgeStep + 500;
-  const totalDuration = edgeDuration + middleCount * middleStep + 500;
-
-  return { fs, total: placedWords.length, edgeDuration, totalDuration };
+  return { fs, total: placedWords.length };
 }
 
 function drawHeartPathOn(c) {
@@ -651,8 +620,6 @@ function renderFrame(now) {
   }
 }
 
-let animStep = 4;
-
 async function startAnimation() {
   if (running) {
     running = false;
@@ -671,16 +638,20 @@ async function startAnimation() {
     }
   } catch (e) {}
 
-  const layout = await layoutWords();
-  const total = layout.total || 1;
+  try {
+    const layout = await layoutWords();
+    const total = layout.total || 1;
 
-  // Анимация: края быстро, затем середина
-  animStep = Math.max(2.2, 4400 / total);
-  allWordsEndTime = total * animStep + 450;
+    animStep = Math.max(2.2, 4400 / total);
+    allWordsEndTime = total * animStep + 450;
 
-  animStartTime = performance.now();
-  if (animFrame) cancelAnimationFrame(animFrame);
-  animFrame = requestAnimationFrame(renderFrame);
+    animStartTime = performance.now();
+    if (animFrame) cancelAnimationFrame(animFrame);
+    animFrame = requestAnimationFrame(renderFrame);
+  } catch (err) {
+    console.error('Animation start failed:', err);
+    replayBtn.classList.add('visible');
+  }
 }
 
 setTimeout(() => loadedText.classList.add('show'), 2000);
