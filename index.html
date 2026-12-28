@@ -2,22 +2,23 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Я тебя люблю</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    width: 100%;
+    height: 100dvh;
     overflow: hidden;
     background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
-    font-family: 'Segoe UI', sans-serif;
+    font-family: 'Segoe UI', system-ui, sans-serif;
     color: #fff;
     user-select: none;
+    -webkit-user-select: none;
   }
 
-  /* --- ЭКРАН ЗАГРУЗКИ --- */
   #loader {
     position: absolute;
     inset: 0;
@@ -27,41 +28,38 @@
     align-items: center;
     justify-content: center;
     z-index: 100;
+    padding: 20px;
+    box-sizing: border-box;
     transition: opacity 0.8s ease, visibility 0.8s;
   }
-  #loader.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
   #loading-text {
-    color: #ffffff;
-    font-size: 22px;
+    color: #fff;
+    font-size: clamp(18px, 5vw, 24px);
     font-weight: 600;
     letter-spacing: 1px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   #loaded-text {
     color: #ff2a2a;
-    font-size: 16px;
+    font-size: clamp(13px, 4vw, 17px);
     font-weight: 700;
     opacity: 0;
     transform: translateY(10px);
     transition: opacity 0.5s ease, transform 0.5s ease;
     min-height: 22px;
   }
-  #loaded-text.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  #loaded-text.show { opacity: 1; transform: translateY(0); }
+
   #start-btn {
-    margin-top: 28px;
-    padding: 14px 34px;
+    margin-top: 24px;
+    padding: 14px 28px;
     background: linear-gradient(135deg, #ff69b4, #ff2a85);
     color: #fff;
     border: none;
     border-radius: 30px;
-    font-size: 18px;
+    font-size: clamp(16px, 5vw, 19px);
     font-weight: 700;
     cursor: pointer;
     opacity: 0;
@@ -70,16 +68,9 @@
     box-shadow: 0 0 20px rgba(255, 105, 180, 0.6);
     pointer-events: none;
   }
-  #start-btn.visible {
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
-  }
-  #start-btn:active {
-    transform: scale(0.95);
-  }
+  #start-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+  #start-btn:active { transform: scale(0.95); }
 
-  /* --- СЦЕНА АНИМАЦИИ --- */
   #stage {
     position: relative;
     width: 100%;
@@ -88,46 +79,39 @@
     transition: opacity 1s ease;
     overflow: hidden;
   }
-  #stage.active {
-    opacity: 1;
-  }
+  #stage.active { opacity: 1; }
 
   #heart-svg {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 88vmin;
-    height: 88vmin;
+    width: 92vmin;
+    height: 92vmin;
     opacity: 0;
     transition: opacity 1.8s ease;
     pointer-events: none;
     z-index: 1;
   }
-  #heart-svg.visible {
-    opacity: 0.18;
-  }
+  #heart-svg.visible { opacity: 0.16; }
 
   .word {
     position: absolute;
-    font-size: 12px;
+    font-size: clamp(8px, 2.4vmin, 12px);
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.6);
-    transition: opacity 0.45s ease, transform 0.45s ease, color 0.9s ease;
-    color: #ffffff;
+    transition: opacity 0.4s ease, transform 0.4s ease, color 0.9s ease;
+    color: #fff;
     text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
     pointer-events: none;
     z-index: 2;
-    padding: 1px 2px;
+    padding: 0 2px;
     box-sizing: border-box;
   }
-  .word.show {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
+  .word.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .word.pink {
     color: #ff69b4;
     text-shadow: 0 0 10px rgba(255, 105, 180, 0.9), 0 0 20px rgba(255, 20, 147, 0.6);
@@ -135,10 +119,10 @@
 
   #replay {
     position: absolute;
-    bottom: 24px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
-    padding: 12px 28px;
+    padding: 12px 26px;
     background: #ff69b4;
     color: #fff;
     border: none;
@@ -152,10 +136,7 @@
     pointer-events: none;
     z-index: 5;
   }
-  #replay.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  #replay.visible { opacity: 1; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -167,9 +148,9 @@
 </div>
 
 <div id="stage">
-  <svg id="heart-svg" viewBox="0 0 100 100">
-    <path d="M50 88 C50 88 10 60 10 35 C10 20 22 10 35 10 C43 10 50 15 50 22 C50 15 57 10 65 10 C78 10 90 20 90 35 C90 60 50 88 50 88 Z"
-          fill="#ff69b4"/>
+  <!-- SVG-сердце строится из JS по той же формуле, что и строки -->
+  <svg id="heart-svg" viewBox="-18 -18 36 36" preserveAspectRatio="xMidYMid meet">
+    <path id="heart-path" fill="#ff69b4"/>
   </svg>
   <button id="replay">Повторить ❤️</button>
 </div>
@@ -200,134 +181,148 @@ const loadedText = document.getElementById('loaded-text');
 const startBtn = document.getElementById('start-btn');
 const stage = document.getElementById('stage');
 const heartSvg = document.getElementById('heart-svg');
+const heartPath = document.getElementById('heart-path');
 const replayBtn = document.getElementById('replay');
 
 let running = false;
 let started = false;
 
-/* Параметрическая формула сердца (та же, что у SVG-контура) */
-function heartPoint(t, scale) {
+/* --- Формула сердца в нормированных координатах (x ∈ [-16,16], y ∈ [-17,12]) --- */
+function heartXY(t) {
   const x = 16 * Math.pow(Math.sin(t), 3);
   const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-  return { x: x * scale, y: y * scale };
+  return { x, y };
 }
 
-/* Центр и масштаб — общие для слов и SVG */
-function getHeartTransform() {
-  const minDim = Math.min(window.innerWidth, window.innerHeight);
-  const scale = minDim / 40;           // размер сердца
-  return {
-    cx: window.innerWidth / 2,
-    cy: window.innerHeight / 2,
-    scale: scale
-  };
+/* --- Строим SVG path по той же формуле, чтобы фон совпал со строками --- */
+function buildHeartPath() {
+  const N = 240;
+  let d = '';
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const { x, y } = heartXY(t);
+    d += (i === 0 ? 'M' : 'L') + x.toFixed(3) + ' ' + y.toFixed(3) + ' ';
+  }
+  d += 'Z';
+  heartPath.setAttribute('d', d);
+}
+buildHeartPath();
+
+/* --- Границы сердца по горизонтали на заданной высоте y --- */
+function heartXRangeAtY(y, N = 720) {
+  let minX = Infinity, maxX = -Infinity;
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const p = heartXY(t);
+    if (Math.abs(p.y - y) < 0.35) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+    }
+  }
+  if (minX === Infinity) return null;
+  return { minX, maxX };
+}
+
+function getViewport() {
+  const w = window.innerWidth;
+  const h = (tg && tg.viewportStableHeight) ? tg.viewportStableHeight : window.innerHeight;
+  return { w, h };
 }
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-/* Проверка перекрытий среди всех размещённых слов */
-function hasOverlap(boxes, candidate, pad = 2) {
-  for (const b of boxes) {
-    if (!(candidate.right + pad < b.left ||
-          candidate.left - pad > b.right ||
-          candidate.bottom + pad < b.top ||
-          candidate.top - pad > b.bottom)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/* Размещение слов по контуру сердца с проверкой читаемости и неперекрытия */
+/* --- Главное размещение: заполняем сердце рядами --- */
 async function placeWords() {
   stage.querySelectorAll('.word').forEach(el => el.remove());
 
-  const { cx, cy, scale } = getHeartTransform();
-  const total = phrases.length;
-  const placedBoxes = [];
-  const pending = [];
+  const { w: vw, h: vh } = getViewport();
+  const minDim = Math.min(vw, vh);
 
-  // Первый проход: вычисляем позиции и размеры
-  for (let i = 0; i < total; i++) {
-    const t = (i / total) * Math.PI * 2;
-    const p = heartPoint(t, scale);
+  // Сердце занимает 86% меньшей стороны экрана
+  const heartPx = minDim * 0.86;
+  // Нормированный масштаб: 1 единица формулы → сколько пикселей
+  const unit = heartPx / 36;
+  const cx = vw / 2;
+  const cy = vh / 2;
 
+  // Высота строки в пикселях
+  const lineH = Math.max(12, Math.round(heartPx / 34));
+
+  // Диапазон y сердца
+  let yMin = Infinity, yMax = -Infinity;
+  for (let i = 0; i <= 360; i++) {
+    const p = heartXY((i / 360) * Math.PI * 2);
+    if (p.y < yMin) yMin = p.y;
+    if (p.y > yMax) yMax = p.y;
+  }
+
+  // Собираем все слова-элементы заранее, чтобы измерять ширину
+  const allWords = [];
+  for (const text of phrases) {
     const el = document.createElement('div');
     el.className = 'word';
-    el.textContent = phrases[i];
+    el.textContent = text;
+    el.style.visibility = 'hidden';
     el.style.left = '0px';
     el.style.top = '0px';
-    el.style.visibility = 'hidden';
     stage.appendChild(el);
+    void el.offsetWidth;
+    const r = el.getBoundingClientRect();
+    allWords.push({ el, text, w: r.width || 40, h: r.height || lineH });
+  }
 
-    const rect = el.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
+  const placed = [];
+  let wordIndex = 0;
 
-    const x = cx + p.x;
-    const y = cy + p.y;
+  // Идём рядами сверху вниз
+  const rows = Math.floor((yMax - yMin) * unit / lineH);
 
-    const box = {
-      left: x - w / 2,
-      right: x + w / 2,
-      top: y - h / 2,
-      bottom: y + h / 2
-    };
+  for (let row = 0; row <= rows && wordIndex < allWords.length; row++) {
+    const yNorm = yMin + (row + 0.5) * (lineH / unit);
+    const range = heartXRangeAtY(yNorm);
+    if (!range) continue;
 
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.visibility = 'visible';
+    // Пиксельные границы ряда (с небольшим внутренним отступом, чтобы слова не вылезали)
+    const padX = 4;
+    let xLeft = cx + range.minX * unit + padX;
+    let xRight = cx + range.maxX * unit - padX;
 
-    if (!hasOverlap(placedBoxes, box)) {
-      placedBoxes.push(box);
-      pending.push({ el, box, x, y, t });
-    } else {
-      // если перекрытие — временно скрываем и позже попробуем сдвинуть
-      pending.push({ el, box, x, y, t, overlap: true });
+    // Если строка слишком узкая — пропускаем
+    if (xRight - xLeft < 30) continue;
+
+    const yPx = cy + yNorm * unit;
+
+    // Пытаемся уложить слова в ряд слева направо
+    let cursor = xLeft;
+    while (wordIndex < allWords.length) {
+      const item = allWords[wordIndex];
+      if (cursor + item.w > xRight) break;
+
+      const xCenter = cursor + item.w / 2;
+      item.el.style.left = xCenter + 'px';
+      item.el.style.top = yPx + 'px';
+      item.el.style.visibility = 'visible';
+
+      placed.push({
+        el: item.el,
+        x: xCenter,
+        y: yPx,
+        order: row + cursor / Math.max(1, (xRight - xLeft))
+      });
+
+      cursor += item.w + 2; // небольшой зазор между словами
+      wordIndex++;
     }
   }
 
-  // Второй проход: для перекрывающихся пробуем сдвинуть по нормали наружу/внутрь
-  for (const item of pending) {
-    if (!item.overlap) continue;
-    let ok = false;
-    for (const shift of [6, -6, 12, -12, 18, -18]) {
-      const nx = Math.cos(item.t) * shift;
-      const ny = Math.sin(item.t) * shift;
-      const x = item.x + nx;
-      const y = item.y + ny;
-      const w = item.box.right - item.box.left;
-      const h = item.box.bottom - item.box.top;
-      const box = { left: x - w/2, right: x + w/2, top: y - h/2, bottom: y + h/2 };
-      if (!hasOverlap(placedBoxes, box)) {
-        item.x = x; item.y = y; item.box = box;
-        item.el.style.left = x + 'px';
-        item.el.style.top = y + 'px';
-        placedBoxes.push(box);
-        ok = true;
-        break;
-      }
-    }
-    if (!ok) {
-      // если всё равно перекрывается — убираем, чтобы не портить читаемость
-      item.el.remove();
-    }
+  // Оставшиеся слова, не влезшие в сердце, убираем
+  for (; wordIndex < allWords.length; wordIndex++) {
+    allWords[wordIndex].el.remove();
   }
 
-  // Финальная проверка читаемости: слова должны быть внутри экрана
-  const visibleWords = [];
-  for (const item of pending) {
-    if (!item.el.isConnected) continue;
-    const r = item.el.getBoundingClientRect();
-    if (r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight) {
-      visibleWords.push(item.el);
-    } else {
-      item.el.remove();
-    }
-  }
-
-  // Возвращаем порядок слов по контуру для анимации
-  return pending.filter(p => p.el.isConnected).sort((a, b) => a.t - b.t);
+  // Сортируем для анимации: сверху вниз, слева направо
+  placed.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+  return placed;
 }
 
 async function runAnimation() {
@@ -337,13 +332,13 @@ async function runAnimation() {
   heartSvg.classList.remove('visible');
 
   const items = await placeWords();
-  const total = items.length;
-  const stepDelay = Math.max(50, 4200 / total);
+  const total = items.length || 1;
+  const stepDelay = Math.max(40, 3600 / total);
 
   for (let i = 0; i < total; i++) {
     const el = items[i].el;
     el.classList.add('show');
-    setTimeout(() => el.classList.add('pink'), 650);
+    setTimeout(() => el.classList.add('pink'), 550);
     await sleep(stepDelay);
   }
 
@@ -353,7 +348,6 @@ async function runAnimation() {
   running = false;
 }
 
-/* Логика загрузки */
 setTimeout(() => loadedText.classList.add('show'), 2000);
 setTimeout(() => startBtn.classList.add('visible'), 3200);
 
@@ -366,6 +360,10 @@ startBtn.addEventListener('click', () => {
 });
 
 replayBtn.addEventListener('click', runAnimation);
+
+window.addEventListener('resize', () => {
+  // при повороте экрана можно перезапустить, если анимация не идёт
+});
 </script>
 </body>
 </html>
