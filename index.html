@@ -13,14 +13,15 @@
     height: 100dvh;
     overflow: hidden;
     background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     color: #fff;
     user-select: none;
     -webkit-user-select: none;
+    touch-action: none;
   }
 
   #loader {
-    position: absolute;
+    position: fixed;
     inset: 0;
     background: #0f0f1a;
     display: flex;
@@ -30,31 +31,39 @@
     z-index: 100;
     padding: 20px;
     box-sizing: border-box;
-    transition: opacity 0.8s ease, visibility 0.8s;
+    transition: opacity 0.7s ease, visibility 0.7s;
   }
-  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  #loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 
   #loading-text {
-    color: #fff;
-    font-size: clamp(18px, 5vw, 24px);
+    color: #ffffff;
+    font-size: clamp(18px, 5.5vw, 24px);
     font-weight: 600;
     letter-spacing: 1px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
+
   #loaded-text {
     color: #ff2a2a;
     font-size: clamp(13px, 4vw, 17px);
     font-weight: 700;
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
     transition: opacity 0.5s ease, transform 0.5s ease;
     min-height: 22px;
   }
-  #loaded-text.show { opacity: 1; transform: translateY(0); }
+  #loaded-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
 
   #start-btn {
-    margin-top: 24px;
-    padding: 14px 28px;
+    margin-top: 26px;
+    padding: 14px 30px;
     background: linear-gradient(135deg, #ff69b4, #ff2a85);
     color: #fff;
     border: none;
@@ -64,62 +73,35 @@
     cursor: pointer;
     opacity: 0;
     transform: scale(0.85);
-    transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s;
-    box-shadow: 0 0 20px rgba(255, 105, 180, 0.6);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s;
+    box-shadow: 0 0 22px rgba(255, 105, 180, 0.65);
     pointer-events: none;
   }
-  #start-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
-  #start-btn:active { transform: scale(0.95); }
+  #start-btn.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  #start-btn:active {
+    transform: scale(0.95);
+  }
 
-  #stage {
-    position: relative;
+  #canvas {
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
+    display: block;
     opacity: 0;
-    transition: opacity 1s ease;
-    overflow: hidden;
+    transition: opacity 0.8s ease;
   }
-  #stage.active { opacity: 1; }
-
-  #heart-svg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 92vmin;
-    height: 92vmin;
-    opacity: 0;
-    transition: opacity 1.8s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-  #heart-svg.visible { opacity: 0.16; }
-
-  .word {
-    position: absolute;
-    font-size: clamp(8px, 2.4vmin, 12px);
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-    transition: opacity 0.4s ease, transform 0.4s ease, color 0.9s ease;
-    color: #fff;
-    text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
-    pointer-events: none;
-    z-index: 2;
-    padding: 0 2px;
-    box-sizing: border-box;
-  }
-  .word.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  .word.pink {
-    color: #ff69b4;
-    text-shadow: 0 0 10px rgba(255, 105, 180, 0.9), 0 0 20px rgba(255, 20, 147, 0.6);
+  #canvas.active {
+    opacity: 1;
   }
 
   #replay {
-    position: absolute;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     padding: 12px 26px;
@@ -131,12 +113,15 @@
     font-weight: 600;
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.8s ease;
-    box-shadow: 0 4px 20px rgba(255, 105, 180, 0.5);
+    transition: opacity 0.7s ease;
+    box-shadow: 0 4px 20px rgba(255, 105, 180, 0.55);
     pointer-events: none;
-    z-index: 5;
+    z-index: 10;
   }
-  #replay.visible { opacity: 1; pointer-events: auto; }
+  #replay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
 </style>
 </head>
 <body>
@@ -147,17 +132,15 @@
   <button id="start-btn">Я люблю тебя, солнце)</button>
 </div>
 
-<div id="stage">
-  <!-- SVG-сердце строится из JS по той же формуле, что и строки -->
-  <svg id="heart-svg" viewBox="-18 -18 36 36" preserveAspectRatio="xMidYMid meet">
-    <path id="heart-path" fill="#ff69b4"/>
-  </svg>
-  <button id="replay">Повторить ❤️</button>
-</div>
+<canvas id="canvas"></canvas>
+<button id="replay">Повторить ❤️</button>
 
 <script>
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 
 const phrases = [
   "Я тебя люблю", "I love you", "Je t'aime", "Te amo", "Ich liebe dich",
@@ -179,48 +162,58 @@ const phrases = [
 const loader = document.getElementById('loader');
 const loadedText = document.getElementById('loaded-text');
 const startBtn = document.getElementById('start-btn');
-const stage = document.getElementById('stage');
-const heartSvg = document.getElementById('heart-svg');
-const heartPath = document.getElementById('heart-path');
+const canvas = document.getElementById('canvas');
 const replayBtn = document.getElementById('replay');
+const ctx = canvas.getContext('2d');
 
-let running = false;
 let started = false;
+let running = false;
+let animFrame = null;
 
-/* --- Формула сердца в нормированных координатах (x ∈ [-16,16], y ∈ [-17,12]) --- */
+// Состояние анимации
+let placedWords = [];
+let heartPtsPx = [];
+let heartAlpha = 0;
+let animStartTime = 0;
+let allShownTime = 0;
+let showReplayTime = 0;
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// Параметрическое сердце (нормированные координаты)
 function heartXY(t) {
   const x = 16 * Math.pow(Math.sin(t), 3);
-  const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+  const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
   return { x, y };
 }
 
-/* --- Строим SVG path по той же формуле, чтобы фон совпал со строками --- */
-function buildHeartPath() {
-  const N = 240;
-  let d = '';
-  for (let i = 0; i <= N; i++) {
+// Генерация полигона сердца
+function buildHeartPolygon(N = 360) {
+  const pts = [];
+  for (let i = 0; i < N; i++) {
     const t = (i / N) * Math.PI * 2;
-    const { x, y } = heartXY(t);
-    d += (i === 0 ? 'M' : 'L') + x.toFixed(3) + ' ' + y.toFixed(3) + ' ';
+    pts.push(heartXY(t));
   }
-  d += 'Z';
-  heartPath.setAttribute('d', d);
+  return pts;
 }
-buildHeartPath();
 
-/* --- Границы сердца по горизонтали на заданной высоте y --- */
-function heartXRangeAtY(y, N = 720) {
-  let minX = Infinity, maxX = -Infinity;
-  for (let i = 0; i <= N; i++) {
-    const t = (i / N) * Math.PI * 2;
-    const p = heartXY(t);
-    if (Math.abs(p.y - y) < 0.35) {
-      if (p.x < minX) minX = p.x;
-      if (p.x > maxX) maxX = p.x;
+// Сканлайн: возвращает внутренние интервалы [xLeft, xRight] по горизонтали на высоте y
+function getSpansAtY(pts, y) {
+  const xs = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % pts.length];
+    if ((p1.y <= y && p2.y > y) || (p2.y <= y && p1.y > y)) {
+      const ratio = (y - p1.y) / (p2.y - p1.y);
+      xs.push(p1.x + ratio * (p2.x - p1.x));
     }
   }
-  if (minX === Infinity) return null;
-  return { minX, maxX };
+  xs.sort((a, b) => a - b);
+  const spans = [];
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    spans.push([xs[i], xs[i + 1]]);
+  }
+  return spans;
 }
 
 function getViewport() {
@@ -229,140 +222,357 @@ function getViewport() {
   return { w, h };
 }
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function resizeCanvas() {
+  const { w, h } = getViewport();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w, h, dpr };
+}
 
-/* --- Главное размещение: заполняем сердце рядами --- */
-async function placeWords() {
-  stage.querySelectorAll('.word').forEach(el => el.remove());
+// Главный расчёт раскладки
+async function layoutWords() {
+  const { w: vw, h: vh } = resizeCanvas();
 
-  const { w: vw, h: vh } = getViewport();
-  const minDim = Math.min(vw, vh);
-
-  // Сердце занимает 86% меньшей стороны экрана
-  const heartPx = minDim * 0.86;
-  // Нормированный масштаб: 1 единица формулы → сколько пикселей
-  const unit = heartPx / 36;
+  // 1. Геометрия сердца в пикселях
+  const heartW = Math.min(vw * 0.90, vh * 0.66);
+  const unit = heartW / 32; // 1 нормированная единица в пикселях
   const cx = vw / 2;
   const cy = vh / 2;
 
-  // Высота строки в пикселях
-  const lineH = Math.max(12, Math.round(heartPx / 34));
-
-  // Диапазон y сердца
+  const normPts = buildHeartPolygon(360);
   let yMin = Infinity, yMax = -Infinity;
-  for (let i = 0; i <= 360; i++) {
-    const p = heartXY((i / 360) * Math.PI * 2);
+  for (const p of normPts) {
     if (p.y < yMin) yMin = p.y;
     if (p.y > yMax) yMax = p.y;
   }
 
-  // Собираем все слова-элементы заранее, чтобы измерять ширину
-  const allWords = [];
-  for (const text of phrases) {
-    const el = document.createElement('div');
-    el.className = 'word';
-    el.textContent = text;
-    el.style.visibility = 'hidden';
-    el.style.left = '0px';
-    el.style.top = '0px';
-    stage.appendChild(el);
-    void el.offsetWidth;
-    const r = el.getBoundingClientRect();
-    allWords.push({ el, text, w: r.width || 40, h: r.height || lineH });
+  // Полигон сердца в пикселях (для отрисовки фона)
+  heartPtsPx = normPts.map(p => ({
+    x: cx + p.x * unit,
+    y: cy + p.y * unit
+  }));
+
+  // 2. Подбор размера шрифта, чтобы 60 фраз плотно заполнили всё сердце
+  const refFont = '700 10px "Segoe UI", system-ui, -apple-system, sans-serif';
+  ctx.font = refFont;
+  let refTotalW = 0;
+  for (const phrase of phrases) {
+    refTotalW += ctx.measureText(phrase).width;
   }
 
-  const placed = [];
-  let wordIndex = 0;
+  const heartHpx = (yMax - yMin) * unit;
+  const heartAreaPx = 0.66 * heartW * heartHpx;
 
-  // Идём рядами сверху вниз
-  const rows = Math.floor((yMax - yMin) * unit / lineH);
+  // Формула баланса: суммарная ширина слов ≈ 90% ёмкости строк сердца
+  let fs = Math.sqrt((0.90 * heartAreaPx * 10) / (1.22 * Math.max(refTotalW, 1)));
+  fs = Math.max(8.5, Math.min(14.5, fs));
 
-  for (let row = 0; row <= rows && wordIndex < allWords.length; row++) {
-    const yNorm = yMin + (row + 0.5) * (lineH / unit);
-    const range = heartXRangeAtY(yNorm);
-    if (!range) continue;
+  const fontStr = `700 ${fs.toFixed(2)}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+  ctx.font = fontStr;
 
-    // Пиксельные границы ряда (с небольшим внутренним отступом, чтобы слова не вылезали)
-    const padX = 4;
-    let xLeft = cx + range.minX * unit + padX;
-    let xRight = cx + range.maxX * unit - padX;
+  // 3. Замер слов
+  let words = phrases.map(text => ({
+    text,
+    w: ctx.measureText(text).width
+  }));
+  words.sort((a, b) => a.w - b.w);
 
-    // Если строка слишком узкая — пропускаем
-    if (xRight - xLeft < 30) continue;
+  // 4. Нарезаем горизонтальные ряды по высоте сердца
+  const rowH = fs * 1.22;
+  const totalRows = Math.max(1, Math.floor(heartHpx / rowH));
+  const minSpanW = Math.max(16, fs * 1.6);
 
+  const spans = [];
+  for (let r = 0; r < totalRows; r++) {
+    const yNorm = yMin + (r + 0.5) * (heartHpx / totalRows) / unit;
+    const intervals = getSpansAtY(normPts, yNorm);
     const yPx = cy + yNorm * unit;
 
-    // Пытаемся уложить слова в ряд слева направо
-    let cursor = xLeft;
-    while (wordIndex < allWords.length) {
-      const item = allWords[wordIndex];
-      if (cursor + item.w > xRight) break;
-
-      const xCenter = cursor + item.w / 2;
-      item.el.style.left = xCenter + 'px';
-      item.el.style.top = yPx + 'px';
-      item.el.style.visibility = 'visible';
-
-      placed.push({
-        el: item.el,
-        x: xCenter,
-        y: yPx,
-        order: row + cursor / Math.max(1, (xRight - xLeft))
-      });
-
-      cursor += item.w + 2; // небольшой зазор между словами
-      wordIndex++;
+    for (const [a, b] of intervals) {
+      const x0 = cx + a * unit + 2;
+      const x1 = cx + b * unit - 2;
+      const spanW = x1 - x0;
+      if (spanW >= minSpanW) {
+        spans.push({
+          row: r,
+          y: yPx,
+          x0,
+          x1,
+          w: spanW
+        });
+      }
     }
   }
 
-  // Оставшиеся слова, не влезшие в сердце, убираем
-  for (; wordIndex < allWords.length; wordIndex++) {
-    allWords[wordIndex].el.remove();
+  // 5. Распределяем слова по спанам
+  // Сначала самые узкие спаны (верхние доли, кончик) получают самые короткие слова
+  const spansByWidth = [...spans].sort((a, b) => a.w - b.w);
+
+  const avgWordW = words.reduce((s, o) => s + o.w, 0) / words.length;
+  const narrowLimit = Math.max(90, avgWordW * 1.55);
+
+  let wordPool = [...words];
+
+  for (const span of spansByWidth) {
+    if (wordPool.length === 0) break;
+
+    if (span.w < narrowLimit) {
+      // Узкий спан — берём самое короткое слово (1 шт.)
+      const item = wordPool.shift();
+      span.items = [item];
+    } else {
+      // Широкий спан — набираем слова, пока влезают в ширину
+      const targetW = span.w * 0.92;
+      const group = [];
+      let accW = 0;
+
+      while (wordPool.length > 0) {
+        const next = wordPool[0];
+        const gap = group.length > 0 ? Math.max(3, fs * 0.45) : 0;
+        if (group.length > 0 && accW + gap + next.w > span.w * 1.03) {
+          break;
+        }
+        if (group.length === 1 && accW + gap + next.w > span.w * 1.15) {
+          break;
+        }
+        group.push(wordPool.shift());
+        accW += gap + next.w;
+        if (accW >= targetW && group.length >= 2) break;
+      }
+
+      if (group.length === 0) {
+        group.push(wordPool.shift());
+      }
+      span.items = group;
+    }
+  }
+
+  // Если остались неиспользованные слова — распределяем их по самым широким спанам
+  const wideSpans = spansByWidth.filter(s => s.w >= narrowLimit).sort((a, b) => b.w - a.w);
+  for (const leftover of wordPool) {
+    if (wideSpans.length > 0) {
+      const target = wideSpans[0];
+      target.items.push(leftover);
+    }
+  }
+
+  // 6. Точная раскладка внутри каждого спана (с выравниванием по левому и правому краю)
+  placedWords = [];
+  const orderMap = [];
+
+  for (const span of spans) {
+    if (!span.items || span.items.length === 0) continue;
+
+    const items = span.items;
+    const k = items.length;
+    const totalWordW = items.reduce((s, it) => s + it.w, 0);
+    const available = span.w;
+
+    // Если суммарная ширина чуть превышает спан — слегка масштабируем группу
+    let rowScale = 1;
+    let finalTotalW = totalWordW;
+    if (k > 1) {
+      const minGap = 2;
+      const needed = totalWordW + (k - 1) * minGap;
+      if (needed > available) {
+        rowScale = available / needed;
+        finalTotalW = totalWordW * rowScale;
+      }
+    } else {
+      // Одиночное слово: если шире спана — ужимаем строго под контур
+      if (totalWordW > available) {
+        rowScale = available / totalWordW;
+        finalTotalW = available;
+      }
+    }
+
+    const scaledWordW = finalTotalW;
+    const totalGap = Math.max(0, available - scaledWordW);
+    const gap = k > 1 ? totalGap / (k - 1) : 0;
+
+    let cursor = span.x0;
+    if (k === 1) {
+      // Одиночное слово: если оно уже почти во всю ширину — центрируем (совпадает с краями)
+      const wScaled = items[0].w * rowScale;
+      const centerX = span.x0 + (available - wScaled) / 2 + wScaled / 2;
+      placedWords.push({
+        text: items[0].text,
+        x: centerX,
+        y: span.y,
+        scale: rowScale,
+        row: span.row,
+        col: 0
+      });
+    } else {
+      for (let i = 0; i < k; i++) {
+        const wScaled = items[i].w * rowScale;
+        const centerX = cursor + wScaled / 2;
+        placedWords.push({
+          text: items[i].text,
+          x: centerX,
+          y: span.y,
+          scale: rowScale,
+          row: span.row,
+          col: i
+        });
+        cursor += wScaled + gap;
+      }
+    }
   }
 
   // Сортируем для анимации: сверху вниз, слева направо
-  placed.sort((a, b) => (a.y - b.y) || (a.x - b.x));
-  return placed;
+  placedWords.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+
+  return { fs, fontStr };
 }
 
-async function runAnimation() {
+// Отрисовка кадра
+function drawHeartPath() {
+  if (heartPtsPx.length === 0) return;
+  ctx.beginPath();
+  ctx.moveTo(heartPtsPx[0].x, heartPtsPx[0].y);
+  for (let i = 1; i < heartPtsPx.length; i++) {
+    ctx.lineTo(heartPtsPx[i].x, heartPtsPx[i].y);
+  }
+  ctx.closePath();
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * Math.max(0, Math.min(1, t));
+}
+
+function renderFrame(now) {
+  const { w: vw, h: vh } = getViewport();
+  ctx.clearRect(0, 0, vw, vh);
+
+  // Фон-сердце
+  if (heartAlpha > 0.005) {
+    ctx.save();
+    drawHeartPath();
+    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.35})`;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.85})`;
+    ctx.shadowColor = 'rgba(255, 105, 180, 0.8)';
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (!running && placedWords.length === 0) return;
+
+  const total = placedWords.length || 1;
+  const elapsed = now - animStartTime;
+  const step = Math.max(28, 3400 / total);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < total; i++) {
+    const item = placedWords[i];
+    const appearStart = i * step;
+    if (elapsed < appearStart) continue;
+
+    const appearT = Math.min(1, (elapsed - appearStart) / 320);
+    const pinkStart = appearStart + 550;
+    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 700));
+
+    const alpha = appearT;
+    const scale = item.scale * lerp(0.65, 1, appearT);
+
+    // Цвет от белого к розовому
+    const r = Math.round(lerp(255, 255, pinkT));
+    const g = Math.round(lerp(255, 105, pinkT));
+    const b = Math.round(lerp(255, 180, pinkT));
+
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.font = `700 ${currentFs.toFixed(2)}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+
+    if (pinkT > 0.1) {
+      ctx.shadowColor = `rgba(255, 105, 180, ${pinkT * 0.95})`;
+      ctx.shadowBlur = 10 * pinkT;
+    } else {
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+      ctx.shadowBlur = 4;
+    }
+
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 1)`;
+    ctx.fillText(item.text, 0, 0);
+    ctx.restore();
+  }
+
+  // Появление фона-сердца в конце
+  const allWordsEnd = total * step + 800;
+  if (elapsed > allWordsEnd) {
+    const t = Math.min(1, (elapsed - allWordsEnd) / 1200);
+    heartAlpha = lerp(0, 0.55, t);
+  }
+
+  // Показать кнопку повтора
+  if (elapsed > allWordsEnd + 900 && !replayBtn.classList.contains('visible')) {
+    replayBtn.classList.add('visible');
+  }
+
+  if (running) {
+    animFrame = requestAnimationFrame(renderFrame);
+  }
+}
+
+let currentFs = 10;
+
+async function startAnimation() {
   if (running) return;
   running = true;
   replayBtn.classList.remove('visible');
-  heartSvg.classList.remove('visible');
+  heartAlpha = 0;
 
-  const items = await placeWords();
-  const total = items.length || 1;
-  const stepDelay = Math.max(40, 3600 / total);
+  // Ждём загрузки шрифтов (если доступно)
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await Promise.race([document.fonts.ready, sleep(120)]);
+    }
+  } catch (e) {}
 
-  for (let i = 0; i < total; i++) {
-    const el = items[i].el;
-    el.classList.add('show');
-    setTimeout(() => el.classList.add('pink'), 550);
-    await sleep(stepDelay);
-  }
+  const { fs } = await layoutWords();
+  currentFs = fs;
 
-  heartSvg.classList.add('visible');
-  await sleep(1500);
-  replayBtn.classList.add('visible');
-  running = false;
+  animStartTime = performance.now();
+  if (animFrame) cancelAnimationFrame(animFrame);
+  animFrame = requestAnimationFrame(renderFrame);
 }
 
-setTimeout(() => loadedText.classList.add('show'), 2000);
-setTimeout(() => startBtn.classList.add('visible'), 3200);
+// Логика экрана загрузки
+setTimeout(() => {
+  loadedText.classList.add('show');
+}, 2000);
+
+setTimeout(() => {
+  startBtn.classList.add('visible');
+}, 3000);
 
 startBtn.addEventListener('click', () => {
   if (started) return;
   started = true;
   loader.classList.add('hidden');
-  stage.classList.add('active');
-  runAnimation();
+  canvas.classList.add('active');
+  setTimeout(() => startAnimation(), 150);
 });
 
-replayBtn.addEventListener('click', runAnimation);
+replayBtn.addEventListener('click', () => {
+  running = false;
+  if (animFrame) cancelAnimationFrame(animFrame);
+  startAnimation();
+});
 
 window.addEventListener('resize', () => {
-  // при повороте экрана можно перезапустить, если анимация не идёт
+  if (started && !running) {
+    resizeCanvas();
+  }
 });
 </script>
 </body>
