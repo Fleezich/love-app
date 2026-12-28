@@ -441,24 +441,24 @@ async function layoutWords() {
     if (cPtr >= centerSet.length) break;
     const word = placedWords[item.idx];
     const candidate = centerSet[cPtr];
-    // подменяем только если по ширине примерно влезает в ту же ячейку (±30%)
     if (candidate.inkW <= word.inkW * 1.35) {
       word.text = candidate.text;
       cPtr++;
     }
   }
 
-  // === СТРОГО СВЕРХУ ВНИЗ, С ДВУХ СТОРОН ===
-  placedWords.sort((a, b) => {
-    // сначала по вертикали: сверху вниз
-    if (Math.abs(a.baselineY - b.baselineY) > 0.5) {
-      return a.baselineY - b.baselineY;
-    }
-    // в одной строке: сначала края (слева и справа), потом внутрь
-    const aEdge = Math.abs(a.inkCenterX - a.spanCenterX);
-    const bEdge = Math.abs(b.inkCenterX - b.spanCenterX);
-    return bEdge - aEdge;
-  });
+  // === ПОРЯДОК: СНАЧАЛА КРАЯ (СВЕРХУ ВНИЗ), ЗАТЕМ СЕРЕДИНА ===
+  for (const w of placedWords) {
+    const halfSpan = Math.max(1, w.spanW / 2);
+    const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
+    const yNorm01 = (w.baselineY - yTopPx) / Math.max(1, heartHpx);
+
+    w.isEdge = distFromCenter > 0.72;
+    w.phase = w.isEdge ? 0 : 1; // 0 — края, 1 — середина
+    w.waveLevel = w.phase * 10 + yNorm01 * 2 + (1 - distFromCenter) * 0.2;
+  }
+
+  placedWords.sort((a, b) => a.waveLevel - b.waveLevel);
 
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
