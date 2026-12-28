@@ -139,107 +139,73 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-// Только переводы «Я тебя люблю» на разных языках (более 300 вариантов)
+// Только «Я тебя люблю» на разных языках
 const phrases = [
   "Я тебя люблю", "Я люблю тебя", "Люблю тебя", "Очень тебя люблю",
-  "Я очень тебя люблю", "Сильно тебя люблю", "Безумно тебя люблю",
-  "Я цябе кахаю", "Я кахаю цябе", "Я цябе люблю",
-  "Я тебе кохаю", "Я кохаю тебе", "Я тебе люблю",
-  "Мен сени сүйемін", "Сені сүйемін", "Мен сені сүйөм", "Сені сүйөм",
-  "Би чамд хайртай", "Би чамайг хайртай",
-
-  "I love you", "Love you", "I love you so much", "I really love you", "I adore you",
-
-  "Je t'aime", "Je t'aime fort", "Je t'aime beaucoup", "Moi je t'aime", "Je t'adore",
-  "Te amo", "Te quiero", "Yo te amo", "Yo te quiero", "Te amo mucho", "Te quiero mucho", "Te adoro",
-  "Ich liebe dich", "Ich liebe dich sehr", "Ich liebe dich so", "Hab dich lieb", "Ich hab dich lieb",
-  "Ti amo", "Io ti amo", "Ti amo tanto", "Ti voglio bene", "Ti voglio tanto bene",
-  "Eu te amo", "Eu amo você", "Amo-te", "Eu te amo muito", "Amo-te muito",
-
-  "愛してる", "愛してるよ", "愛してます", "君を愛してる", "あなたを愛してる",
-  "사랑해", "사랑해요", "너를 사랑해", "널 사랑해", "정말 사랑해",
-  "أحبك", "أنا أحبك", "بحبك", "أحبك كثيرا", "أنا أحبك كثيرا",
-
-  "Σ'αγαπώ", "Εγώ σ'αγαπώ", "Σε αγαπώ", "S'agapo", "Ego s'agapo", "Se agapo",
-  "Ik hou van je", "Ik hou van jou", "Ik hou zoveel van je", "Ik zie je graag",
-  "Kocham cię", "Ja cię kocham", "Kocham cię bardzo", "Bardzo cię kocham",
-  "Miluji tě", "Já miluji tě", "Miluji tě moc", "Miluju tě",
-  "Seni seviyorum", "Seni çok seviyorum", "Seni sev",
-  "Mahal kita", "Mahal na mahal kita", "Iniibig kita", "Minamahal kita",
+  "Я цябе кахаю", "Я кахаю цябе", "Я тебе кохаю", "Я кохаю тебе",
+  "Мен сени сүйемін", "Сені сүйемін", "Би чамд хайртай",
+  "I love you", "Love you", "I love you so much", "I really love you",
+  "Je t'aime", "Je t'aime fort", "Je t'aime beaucoup", "Je t'adore",
+  "Te amo", "Te quiero", "Yo te amo", "Te amo mucho", "Te quiero mucho",
+  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb",
+  "Ti amo", "Io ti amo", "Ti amo tanto", "Ti voglio bene",
+  "Eu te amo", "Eu amo você", "Amo-te",
+  "愛してる", "愛してるよ", "愛してます", "あなたを愛してる",
+  "사랑해", "사랑해요", "너를 사랑해", "널 사랑해",
+  "أحبك", "أنا أحبك", "بحبك", "أحبك كثيرا",
+  "Σ'αγαπώ", "Σε αγαπώ", "Εγώ σ'αγαπώ",
+  "Ik hou van je", "Ik hou van jou",
+  "Kocham cię", "Ja cię kocham", "Kocham cię bardzo",
+  "Miluji tě", "Miluju tě", "Já miluji tě",
+  "Seni seviyorum", "Seni çok seviyorum",
+  "Mahal kita", "Mahal na mahal kita", "Iniibig kita",
   "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu",
-  "Saya cinta padamu", "Aku cinta padamu",
-  "Nakupenda", "Nakupenda sana", "Ninakupenda",
-
-  "Volim te", "Ja te volim", "Volim te puno", "Volim te jako", "Volim te mnogo",
-  "Волим те", "Ја те волим", "Ljubim te", "Ja te ljubim", "Ljubim te jako",
-  "Te iubesc", "Eu te iubesc", "Te iubesc mult", "Te iubesc enorm", "Te ador",
-  "Jeg elsker dig", "Jeg elsker dig meget", "Jeg elsker dig højt",
-  "Jag älskar dig", "Jag älskar dig så", "Jag älskar dig mycket",
-  "Minä rakastan sinua", "Rakastan sinua", "Rakastan sinua paljon",
+  "Nakupenda", "Ninakupenda",
+  "Volim te", "Ja te volim", "Volim te jako", "Volim te puno",
+  "Волим те", "Ја те волим", "Ljubim te",
+  "Te iubesc", "Eu te iubesc", "Te iubesc mult",
+  "Jeg elsker dig", "Jeg elsker deg",
+  "Jag älskar dig", "Jag älskar dig så", "Eg elskar deg",
+  "Minä rakastan sinua", "Rakastan sinua",
   "אני אוהב אותך", "אני אוהבת אותך",
-
-  "मैं तुमसे प्यार करता हूँ", "मैं तुमसे प्यार करती हूँ",
-  "मैं तुम्हें प्यार करता हूँ", "मैं तुम्हें प्यार करती हूँ",
-  "मैं तुमसे प्रेम करता हूँ", "माया गर्छु", "मैं तपाईंलाई माया गर्छु",
-  "ฉันรักคุณ", "ฉันรักเธอ", "ผมรักคุณ", "ผมรักเธอ", "ฉันรักเธอมาก",
-  "Anh yêu em", "Em yêu anh", "Tôi yêu bạn", "Tôi yêu em", "Tôi thương bạn",
-  "Em yêu anh nhiều", "Anh thương em",
-  "Tave myliu", "Aš tave myliu", "Aš myliu tave", "Labai tave myliu", "Myliu tave",
-  "Es tevi mīlu", "Es tevi ļoti mīlu", "Mīlu tevi",
-  "Ma armastan sind", "Ma armastan sind väga", "Armastan sind",
-  "Szeretlek", "Én szeretlek", "Szeretlek nagyon", "Nagyon szeretlek",
-  "T'estimo", "T'estime molt", "Te dua", "Të dua", "Te dua shumë", "Te dua shume",
-  "მე შენ მიყვარხარ", "მიყვარხარ", "Ես քեզ սիրում եմ", "սիրում եմ քեզ",
-  "دوستت دارم", "عاشقتم", "عاشق توام", "من تو را دوست دارم",
-  "میں تم سے پیار کرتا ہوں", "میں تم سے محبت کرتا ہوں", "مجھے تم سے محبت ہے",
-  "මම ඔයාට ආදරෙයි", "මම ඔබට ආදරෙයි",
-  "আমি তোমাকে ভালোবাসি", "আমি তোমায় ভালোবাসি",
-  "ਮੈਂ ਤੁਹਾਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
-  "હું તને પ્રેમ કરું છું", "હું તમને પ્રેમ કરું છું",
-  "நான் உன்னை காதலிக்கிறேன்", "நான் உன்னை நேசிக்கிறேன்",
-  "నేను నిన్ను ప్రేమిస్తున్నాను", "నేను నిన్ను ప్రేమిస్తున్నా",
-  "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
-  "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "ഞാൻ നിന്നെ പ്രണയിക്കുന്നു",
-  "ငါ မင်းကို ချစ်တယ်", "ငါ နင့်ကို ချစ်တယ်",
-  "ខ្ញុំស្រលាញ់អ្នក", "ខ្ញុំស្រលាញ់អ្នកខ្លាំងណាស់",
-  "ຂ້ອຍຮັກເຈົ້າ", "ຂ້ອຍຮັກເຈົ້າຫຼາຍ",
-  "我爱你", "我愛你", "我很爱你", "我非常爱你",
-
-  "Aku tresna karo kowe", "Kula tresna sampeyan", "Aku tresna kowe",
-  "Abdi bogoh ka anjeun", "Abdi nyaah ka anjeun",
-  "Ako'y nagmamahal sa iyo", "Nagmamahal ako sa iyo",
-  "Ou te alofa ia te oe", "Ua ou alofa ia te oe", "Ua ou alofa ia oe",
-  "Ke aloha au iā ʻoe", "Aloha au iā ʻoe", "Aloha wau iā ʻoe",
-  "Kei te aroha au ki a koe", "Ka nui taku aroha ki a koe",
-  "Au domoni iko", "Au domoni iko vakalevu",
-  "'Ofa atu", "Oku ou 'ofa 'ia koe", "'Ofa lahi atu",
-  "Ua here au ia oe", "Ua here roa au ia oe",
-  "Kuv hlub koj", "Kuv hlub koj heev", "Kuv nyiam koj", "Kuv nyiam koj heev",
-  "Ngiyakuthanda", "Ngiyakuthanda kakhulu", "Ndiyakuthanda", "Ndiyakuthanda kakhulu",
-  "Ke a go rata", "Ke a go rata thata",
-  "Ina sonka", "Ina sonki", "Ina sonka sosai",
-  "Mo nifẹ rẹ", "Mo nifẹẹ rẹ", "Mo fẹ́ràn rẹ",
-  "Mwen renmen ou", "Mwen damou pou ou", "Mwen renmen ou anpil",
-  "Mi amas vin", "Mi amas vin multe", "Mi tre amas vin",
-  "Eg elskar deg", "Eg elskar deg mykje", "Eg elskar deg høgt",
-  "Ég elska þig", "Ég elska þig mikið", "Ég elska þig mjög",
-  "Jeg elsker deg", "Jeg elsker deg så mye", "Jeg elsker deg veldig",
-  "Ek is lief vir jou", "Ek het jou lief", "Ek is baie lief vir jou",
-  "Обичам те", "Аз те обичам", "Обичам те много", "Обожавам те",
-  "Те сакам", "Јас те сакам", "Те сакам многу",
-  "Ľúbim ťa", "Ja ťa ľúbim", "Ľúbim ťa veľmi",
-  "Milujem ťa", "Ja ťa milujem", "Milujem ťa veľmi",
-  "Ndinokuda", "Ndinokuda zvikuru", "Ndikukonda", "Ndimakukonda",
-  "Nakukunda", "Nakukunda sana", "Nalingi yo", "Nalingi yo mingi",
-  "Main tumse pyar karta hoon", "Main tumse mohabbat karta hoon", "Hum tumse pyar karte hain",
-  "Ami tomake bhalobashi", "Ami tomay bhalobashi",
-  "Aishiteru", "Aishiteru yo", "Kimi o aishiteru", "Anata o aishiteru",
-  "Saranghae", "Saranghaeyo", "Neoreul saranghae", "Nareul saranghae",
-  "Wo ai ni", "Wo ai ne", "Ngo oi nei", "Ngoh oi neih",
-  "Uhibbuka", "Uhibbuki", "Ana uhibbuka", "Ana uhibbuki",
-  "Chan rak khun", "Phom rak khun", "Chan rak theu", "Phom rak theu",
-  "Saya cinta awak", "Aku cinta awak", "Saya sayang awak", "Aku sayang awak",
-  "Ya tebya lyublyu", "Ya lyublyu tebya", "Lyublyu tebya", "Ochen tebya lyublyu"
+  "मैं तुमसे प्यार करता हूँ", "मैं तुमसे प्यार करती हूँ", "मैं तुम्हें प्यार करता हूँ",
+  "मैं तुमसे प्रेम करता हूँ", "माया गर्छु",
+  "ฉันรักคุณ", "ฉันรักเธอ", "ผมรักคุณ",
+  "Anh yêu em", "Em yêu anh", "Tôi yêu bạn", "Tôi yêu em",
+  "Tave myliu", "Aš tave myliu", "Labai tave myliu",
+  "Es tevi mīlu", "Ma armastan sind",
+  "Szeretlek", "Szeretlek nagyon", "T'estimo",
+  "Te dua", "Të dua", "Te dua shumë",
+  "მე შენ მიყვარხარ", "მიყვარხარ", "Ես քեզ սիրում եմ",
+  "دوستت دارم", "عاشقتم", "من تو را دوست دارم",
+  "میں تم سے پیار کرتا ہوں", "مجھے تم سے محبت ہے",
+  "මම ඔයාට ආදරෙයි", "আমি তোমাকে ভালোবাসি", "আমি তোমায় ভালোবাসি",
+  "ਮੈਂ ਤੁਹਾਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "હું તને પ્રેમ કરું છું",
+  "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను",
+  "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+  "ငါ မင်းကို ချစ်တယ်", "ខ្ញុំស្រលាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ",
+  "我爱你", "我愛你",
+  "Aku tresna karo kowe", "Abdi bogoh ka anjeun",
+  "Ako'y nagmamahal sa iyo", "Ou te alofa ia te oe",
+  "Ke aloha au iā ʻoe", "Aloha wau iā ʻoe",
+  "Kei te aroha au ki a koe", "Au domoni iko",
+  "'Ofa atu", "Ua here au ia oe",
+  "Kuv hlub koj", "Kuv nyiam koj",
+  "Ngiyakuthanda", "Ndiyakuthanda", "Ke a go rata",
+  "Ina sonka", "Mo nifẹ rẹ",
+  "Mwen renmen ou", "Mwen damou pou ou",
+  "Mi amas vin", "Mi tre amas vin",
+  "Ég elska þig", "Ek is lief vir jou", "Ek het jou lief",
+  "Обичам те", "Аз те обичам", "Обожавам те",
+  "Те сакам", "Јас те сакам",
+  "Ľúbim ťa", "Milujem ťa", "Ndinokuda", "Nakukunda",
+  "Nalingi yo", "Main tumse pyar karta hoon",
+  "Ami tomake bhalobashi", "Aishiteru", "Kimi o aishiteru",
+  "Saranghae", "Saranghaeyo", "Neoreul saranghae",
+  "Wo ai ni", "Ngo oi nei", "Uhibbuka", "Ana uhibbuka",
+  "Chan rak khun", "Phom rak khun", "Chan rak theu",
+  "Saya cinta awak", "Aku cinta awak", "Saya sayang awak",
+  "Ya tebya lyublyu", "Lyublyu tebya"
 ];
 
 const loader = document.getElementById('loader');
@@ -261,7 +227,7 @@ let heartPtsPx = [];
 let heartAlpha = 0;
 let animStartTime = 0;
 let allWordsEndTime = 0;
-let currentFs = 8;
+let currentFs = 9;
 let settledCount = 0;
 let lastRenderTime = 0;
 let animStep = 8;
@@ -353,7 +319,7 @@ async function layoutWords() {
   clearSettledLayer();
   placedWords = [];
 
-  const heartW = Math.min(vw * 0.94, vh * 0.70);
+  const heartW = Math.min(vw * 0.92, vh * 0.68);
   const unit = heartW / 32;
   const cx = vw / 2;
   const cy = vh / 2;
@@ -372,25 +338,26 @@ async function layoutWords() {
 
   const yTopPx = cy + yMin * unit;
   const yBotPx = cy + yMax * unit;
+  const heartHpx = yBotPx - yTopPx;
 
-  // Автоматический подбор размера шрифта под высоту сердца
-  const fs = Math.max(5.5, Math.min(13.5, heartW / 46));
+  // Базовый шрифт (как в референсе — достаточно крупный и читаемый)
+  const fs = Math.max(7.5, Math.min(14, heartHpx / 22));
   currentFs = fs;
   const fontStr = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
 
-  // Строгие вертикальные границы строки
+  // Вертикальные метрики строки
   const maxAsc = fs * 0.82;
   const maxDesc = fs * 0.24;
-  const vGap = Math.max(0.55, fs * 0.075);
-  const minStep = maxAsc + maxDesc + vGap;
+  const lineGap = Math.max(1.4, fs * 0.28);
+  const rowH = maxAsc + maxDesc + lineGap;
 
-  // Замер всех фраз по чернильным границам
+  // Измеряем слова
   ctx.save();
   ctx.font = fontStr;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 
-  const measuredAll = [];
+  const measured = [];
   for (const text of uniquePhrases) {
     const m = ctx.measureText(text);
     let inkLeft = m.actualBoundingBoxLeft ?? 0;
@@ -405,208 +372,182 @@ async function layoutWords() {
       asc = fs * 0.75;
       desc = fs * 0.2;
     }
-    if (asc < fs * 0.35) asc = fs * 0.75;
-
     const inkW = Math.max(inkLeft + inkRight, 1.2);
-    if (asc > fs * 1.7 || desc > fs * 0.85) continue;
-
-    measuredAll.push({ text, inkW, inkLeft, inkRight, asc, desc });
+    if (asc > fs * 1.65 || desc > fs * 0.8) continue;
+    measured.push({ text, inkW, inkLeft, inkRight, asc, desc });
   }
   ctx.restore();
 
-  const sortedByWidth = [...measuredAll].sort((a, b) => a.inkW - b.inkW);
-  const shortest = sortedByWidth[0];
-  const ptrState = { idx: 0 };
+  // Разделяем на короткие/средние/длинные для аккуратного подбора
+  const sortedShort = [...measured].sort((a, b) => a.inkW - b.inkW);
+  const shortest = sortedShort[0];
+  let poolIdx = 0;
 
-  // Расчёт числа строк: от самой макушки до самого кончика
-  const availBaselineSpan = Math.max(minStep, (yBotPx - maxDesc) - (yTopPx + maxAsc));
-  const numIntervals = Math.max(0, Math.floor(availBaselineSpan / minStep));
-  const rowsCount = numIntervals + 1;
-  const actualStep = numIntervals > 0 ? availBaselineSpan / numIntervals : 0;
+  // Сколько строк помещается по высоте
+  const numRows = Math.max(1, Math.floor((heartHpx - maxAsc - maxDesc) / rowH) + 1);
+  const actualRowH = numRows > 1 ? (heartHpx - maxAsc - maxDesc) / (numRows - 1) : 0;
 
-  const padX = Math.max(0.6, fs * 0.06);
-  const minGap = Math.max(1.0, fs * 0.16);
-  const maxGap = Math.max(2.2, fs * 0.42);
+  const padX = Math.max(2, fs * 0.22);
+  const wordGap = Math.max(3, fs * 0.42);
 
-  function pickCandidate(remaining, W, isFirst, rowUsedSet) {
+  function pickWord(remainingW, isFirst, W, rowUsed) {
+    const n = measured.length;
     let best = null;
     let bestScore = Infinity;
-    const n = measuredAll.length;
 
     for (let k = 0; k < n; k++) {
-      const cand = measuredAll[(ptrState.idx + k) % n];
-      if (rowUsedSet.has(cand.text)) continue;
-      if (cand.inkW > remaining + 0.001) continue;
+      const c = measured[(poolIdx + k) % n];
+      if (rowUsed.has(c.text)) continue;
+      if (c.inkW > remainingW + 0.5) continue;
 
-      let penalty = 0;
+      let score = 0;
       if (isFirst) {
-        if (W > shortest.inkW * 2.0) {
-          const idealMin = W * 0.16;
-          const idealMax = W * 0.68;
-          if (cand.inkW < idealMin) penalty += (idealMin - cand.inkW) * 2.4;
-          if (cand.inkW > idealMax) penalty += (cand.inkW - idealMax) * 2.4;
-        } else {
-          // Для одной-двух слов в строке лучше брать слово почти во всю ширину
-          penalty += Math.abs(remaining - cand.inkW) * 0.5;
+        // Первое слово: не слишком короткое и не на всю строку, если строка широкая
+        if (W > fs * 8) {
+          if (c.inkW < W * 0.12) score += (W * 0.12 - c.inkW) * 2;
+          if (c.inkW > W * 0.55) score += (c.inkW - W * 0.55) * 2;
         }
       } else {
-        const leftover = remaining - cand.inkW;
-        if (leftover <= maxGap) {
-          penalty -= 1000 - leftover;
-        } else if (cand.inkW < Math.min(remaining * 0.16, fs * 2.0)) {
-          penalty += 200;
+        const left = remainingW - c.inkW;
+        // Предпочитаем слово, которое аккуратно завершает строку
+        if (left <= wordGap * 2.2) {
+          score -= 1000 - left;
+        } else if (c.inkW < fs * 1.5) {
+          score += 80;
         }
       }
 
-      penalty += k * 0.001;
-      if (penalty < bestScore) {
-        bestScore = penalty;
-        best = { cand, poolIndex: (ptrState.idx + k) % n };
-        if (penalty <= -999) break;
+      // Небольшая вариативность, чтобы слова не шли одним порядком
+      score += k * 0.01;
+      if (score < bestScore) {
+        bestScore = score;
+        best = { cand: c, idx: (poolIdx + k) % n };
+        if (score <= -999) break;
       }
     }
 
     if (best) {
-      ptrState.idx = (best.poolIndex + 1) % n;
+      poolIdx = (best.idx + 1) % n;
       return best.cand;
     }
     return null;
   }
 
-  function packSpan(x0, x1, rowUsedSet) {
+  // Упаковка одной полосы (строки) в пределах [x0, x1]
+  function packRowSpan(x0, x1, rowUsed) {
     const W = x1 - x0;
-    if (W < 0.5) return [];
+    if (W < shortest.inkW * 0.9) return [];
 
-    // Очень узкий участок: сжимаем по ширине точно до границ
-    if (W < shortest.inkW * 1.05) {
-      return [{ word: shortest, sx: W / shortest.inkW, finalW: W }];
-    }
-
-    // Узкая полоса на одно слово: ищем ближайшее по ширине
-    if (W < shortest.inkW * 1.65) {
+    // Если влезает ровно одно слово — ищем ближайшее по ширине (не растягиваем буквы!)
+    if (W < shortest.inkW * 1.4) {
       let best = shortest;
-      let bestDiff = Infinity;
-      const n = measuredAll.length;
-      for (let k = 0; k < n; k++) {
-        const c = measuredAll[(ptrState.idx + k) % n];
-        if (c.inkW >= W * 0.55 && c.inkW <= W * 1.18) {
-          const diff = Math.abs(c.inkW - W);
-          if (diff < bestDiff) {
-            bestDiff = diff;
+      let diffBest = Infinity;
+      for (let k = 0; k < measured.length; k++) {
+        const c = measured[(poolIdx + k) % measured.length];
+        if (c.inkW <= W * 0.96 && c.inkW > W * 0.5) {
+          const d = Math.abs(c.inkW - W * 0.85);
+          if (d < diffBest) {
+            diffBest = d;
             best = c;
           }
         }
       }
-      ptrState.idx = (ptrState.idx + 1) % n;
-      return [{ word: best, sx: W / best.inkW, finalW: W }];
+      poolIdx = (poolIdx + 1) % measured.length;
+      return [{ word: best, gapAfter: 0 }];
     }
 
-    // Многократное заполнение строки
     const chosen = [];
     let sumW = 0;
 
-    while (chosen.length < 18) {
-      const gapsNeeded = chosen.length > 0 ? minGap : 0;
-      const remaining = W - sumW - gapsNeeded;
-      if (remaining < shortest.inkW * 0.55) break;
+    while (chosen.length < 12) {
+      const gaps = chosen.length > 0 ? chosen.length * wordGap : 0;
+      const remaining = W - sumW - gaps;
+      if (remaining < shortest.inkW) break;
 
-      const cand = pickCandidate(remaining, W, chosen.length === 0, rowUsedSet);
-      if (!cand) {
-        if (shortest.inkW <= remaining) {
-          chosen.push(shortest);
-          rowUsedSet.add(shortest.text);
-          sumW += shortest.inkW;
-          continue;
-        } else {
-          break;
-        }
-      }
+      const c = pickWord(remaining, chosen.length === 0, W, rowUsed);
+      if (!c) break;
 
-      chosen.push(cand);
-      rowUsedSet.add(cand.text);
-      sumW += cand.inkW;
+      chosen.push(c);
+      rowUsed.add(c.text);
+      sumW += c.inkW;
     }
 
     if (chosen.length === 0) {
-      return [{ word: shortest, sx: W / shortest.inkW, finalW: W }];
+      return [{ word: shortest, gapAfter: 0 }];
     }
 
     const k = chosen.length;
-    const free = Math.max(0, W - sumW - (k - 1) * minGap);
+    const totalWordW = sumW;
+    const freeSpace = W - totalWordW;
 
     if (k === 1) {
-      const sx = W / sumW;
-      return [{ word: chosen[0], sx, finalW: W }];
+      // Центрируем одно слово в полосе, не искажая пропорции
+      const pad = Math.max(0, (freeSpace) / 2);
+      return [{ word: chosen[0], gapAfter: 0, centerShift: pad }];
     }
 
-    const maxExtraGapTotal = (k - 1) * Math.max(0, maxGap - minGap);
-    const extraToGaps = Math.min(free, maxExtraGapTotal);
-    const gap = minGap + extraToGaps / (k - 1);
-    const rem = Math.max(0, free - extraToGaps);
-    const sxAll = 1 + rem / sumW;
+    // Равномерно распределяем промежутки (как в референсе), без растягивания самих букв
+    const gap = Math.min(freeSpace / (k - 1), wordGap * 2.5);
+    const usedTotal = totalWordW + gap * (k - 1);
+    const extra = Math.max(0, W - usedTotal) / 2; // небольшой центрирующий отступ
 
     const out = [];
     for (let i = 0; i < k; i++) {
-      const w = chosen[i];
       out.push({
-        word: w,
-        sx: sxAll,
-        finalW: w.inkW * sxAll,
-        gapAfter: i < k - 1 ? gap : 0
+        word: chosen[i],
+        gapAfter: i < k - 1 ? gap : 0,
+        centerShift: extra
       });
     }
     return out;
   }
 
-  // Раскладка по строкам сверху вниз
-  for (let r = 0; r < rowsCount; r++) {
-    const baselineY = (yTopPx + maxAsc) + r * actualStep;
+  // Раскладываем сверху вниз
+  for (let r = 0; r < numRows; r++) {
+    const baselineY = (yTopPx + maxAsc) + r * actualRowH;
     const yCenter = baselineY + (maxDesc - maxAsc) / 2;
     const yNorm = (yCenter - cy) / unit;
 
     const intervals = getSpansAtY(normPts, yNorm);
     if (!intervals.length) continue;
 
-    const rowUsedSet = new Set();
+    const rowUsed = new Set();
 
     for (const [aNorm, bNorm] of intervals) {
       const x0 = cx + aNorm * unit + padX;
       const x1 = cx + bNorm * unit - padX;
-      if (x1 - x0 < 0.6) continue;
+      if (x1 - x0 < fs * 1.2) continue;
 
-      const packed = packSpan(x0, x1, rowUsedSet);
+      const packed = packRowSpan(x0, x1, rowUsed);
       if (!packed.length) continue;
 
-      const spanCenterX = (x0 + x1) / 2;
       const spanW = x1 - x0;
-      let cursor = x0;
+      const spanCenterX = (x0 + x1) / 2;
+
+      let cursor = x0 + (packed[0]?.centerShift || 0);
 
       for (let i = 0; i < packed.length; i++) {
         const item = packed[i];
         const w = item.word;
 
-        // Вертикальное сжатие только при необходимости, чтобы не выйти за границы строки
         let sy = 1;
         if (w.asc > maxAsc) sy = Math.min(sy, maxAsc / w.asc);
         if (w.desc > 0 && w.desc * sy > maxDesc) sy = Math.min(sy, maxDesc / w.desc);
 
-        const sx = item.sx;
-        const finalW = w.inkW * sx;
-        const xOrigin = cursor + sx * w.inkLeft;
-        const inkCenterX = cursor + finalW / 2;
+        const xOrigin = cursor + w.inkLeft;
+        const inkCenterX = cursor + w.inkW / 2;
 
         placedWords.push({
           text: w.text,
           xOrigin,
           baselineY,
-          sx,
+          sx: 1,
           sy,
           inkLeft: w.inkLeft,
           inkRight: w.inkRight,
           asc: w.asc,
           desc: w.desc,
-          finalW,
-          cursorLeft: cursor,
+          inkW: w.inkW,
           inkCenterX,
           row: r,
           col: i,
@@ -614,25 +555,31 @@ async function layoutWords() {
           spanW
         });
 
-        cursor += finalW + (item.gapAfter || 0);
+        cursor += w.inkW + item.gapAfter;
       }
     }
   }
 
-  // Волна: сначала края (с двух сторон), затем середина
+  // === ПОРЯДОК ПОЯВЛЕНИЯ ===
+  // 1) сначала края с двух сторон (левая и правая кромки),
+  // 2) затем волна идёт внутрь к середине.
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanW / 2);
     const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
-    w.side = w.inkCenterX < w.spanCenterX ? 0 : 1;
-    w.waveLevel = (1 - distFromCenter) + (w.row / Math.max(1, rowsCount)) * 0.045;
+    w.side = w.inkCenterX < w.spanCenterX ? 0 : 1; // левая/правая сторона
+    // waveLevel: 0 = самый край, 1 = середина
+    w.waveLevel = 1 - distFromCenter;
+    // лёгкий сдвиг по вертикали, чтобы волна шла естественно
+    w.waveLevel += (w.row / Math.max(1, numRows)) * 0.04;
   }
 
   placedWords.sort((a, b) => {
-    const diff = a.waveLevel - b.waveLevel;
-    if (Math.abs(diff) > 0.015) return diff;
+    const d = a.waveLevel - b.waveLevel;
+    if (Math.abs(d) > 0.015) return d;
     return (a.side - b.side) || (a.row - b.row) || (a.col - b.col);
   });
 
+  // Параметры случайного белого мерцания
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
     w.twinkleOffset = Math.random() * 1000;
@@ -656,6 +603,7 @@ function lerp(a, b, t) {
   return a + (b - a) * Math.max(0, Math.min(1, t));
 }
 
+// Цвета оставляем прежними: белый -> розовый неон
 function drawWordOn(c, item, options) {
   const { scaleMul = 1, color = '#ff69b4', glowColor = 'rgba(255,105,180,0.9)', glowBlur = 0 } = options || {};
 
@@ -679,7 +627,7 @@ function drawWordOn(c, item, options) {
 }
 
 function settleWord(item) {
-  const glow = Math.max(4, currentFs * 0.85);
+  const glow = Math.max(5, currentFs * 0.9);
   drawWordOn(settledCtx, item, {
     scaleMul: 1,
     color: '#ff69b4',
@@ -701,33 +649,36 @@ function renderFrame(now) {
   const total = placedWords.length || 1;
   const elapsed = now - animStartTime;
 
+  // Фоновое сердце (лёгкий розовый контур, как раньше)
   if (heartAlpha > 0.004) {
     ctx.save();
     drawHeartPathOn(ctx);
-    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.10})`;
+    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.08})`;
     ctx.fill();
-    ctx.lineWidth = Math.max(1.1, currentFs * 0.11);
-    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.62})`;
-    ctx.shadowColor = 'rgba(255, 105, 180, 0.75)';
+    ctx.lineWidth = Math.max(1.1, currentFs * 0.1);
+    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.55})`;
+    ctx.shadowColor = 'rgba(255, 105, 180, 0.7)';
     ctx.shadowBlur = 12;
     ctx.stroke();
     ctx.restore();
   }
 
+  // Уже поселившиеся слова
   if (settledCount > 0) {
     ctx.drawImage(settledCanvas, 0, 0, vw, vh);
   }
 
+  // Появляющиеся слова
   for (let i = settledCount; i < total; i++) {
     const item = placedWords[i];
     const appearStart = item.orderIdx * animStep;
     if (elapsed < appearStart) break;
 
     const appearT = Math.min(1, (elapsed - appearStart) / 180);
-    const pinkStart = appearStart + 360;
-    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 520));
+    const pinkStart = appearStart + 340;
+    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 500));
 
-    const pop = lerp(0.72, 1, appearT);
+    const pop = lerp(0.75, 1, appearT);
     const g = Math.round(lerp(255, 105, pinkT));
     const b = Math.round(lerp(255, 180, pinkT));
 
@@ -741,9 +692,10 @@ function renderFrame(now) {
     });
   }
 
+  // Переносим полностью проявившиеся слова в settledCanvas
   while (settledCount < total) {
     const s = placedWords[settledCount];
-    const sPinkEnd = s.orderIdx * animStep + 360 + 520;
+    const sPinkEnd = s.orderIdx * animStep + 340 + 500;
     if (elapsed > sPinkEnd) {
       settleWord(s);
       settledCount++;
@@ -752,11 +704,13 @@ function renderFrame(now) {
     }
   }
 
+  // Проявление фонового контура после заполнения
   if (elapsed > allWordsEndTime) {
-    const t = Math.min(1, (elapsed - allWordsEndTime) / 1100);
+    const t = Math.min(1, (elapsed - allWordsEndTime) / 1000);
     heartAlpha = lerp(0, 0.55, t);
   }
 
+  // Мерцание белым: когда всё заполнено, случайные слова вспыхивают белым на ~1 сек
   if (elapsed > allWordsEndTime + 400) {
     for (let i = 0; i < total; i++) {
       const item = placedWords[i];
@@ -776,7 +730,7 @@ function renderFrame(now) {
     }
   }
 
-  if (elapsed > allWordsEndTime + 1300 && !replayBtn.classList.contains('visible')) {
+  if (elapsed > allWordsEndTime + 1200 && !replayBtn.classList.contains('visible')) {
     replayBtn.classList.add('visible');
   }
 
