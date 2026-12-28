@@ -171,7 +171,12 @@ const phrases = [
   "Обнимаю", "Целую", "Скучаю", "Жду", "Ты мой", "Ты моя",
   "Родной", "Родная", "Солнышко", "Зайка", "Котёнок", "Ангел",
   "Мечта", "Судьба", "Счастье", "Любовь", "Я", "Ты", "Мы",
-  "Моё", "Моя", "Мой", "Love", "Amor", "Amo", "爱", "사랑", "Люб"
+  "Моё", "Моя", "Мой", "Love", "Amor", "Amo", "爱", "사랑", "Люб",
+  "Я", "Ты", "Мы", "Он", "Она", "Ты", "Я", "Love", "Amo", "Amor",
+  "爱", "사랑", "Люб", "Моё", "Мой", "Моя", "Ты", "Я", "Сердце",
+  "Любовь", "Счастье", "Ангел", "Рядом", "Навсегда", "Солнце", "Свет",
+  "Тепло", "Нежно", "Вечно", "Мило", "Чудо", "Мечта", "Судьба", "Рай",
+  "Мир", "Жизнь", "Смысл", "Свет", "Луч", "Звезда", "Луна", "Солнце"
 ];
 
 const loader = document.getElementById('loader');
@@ -267,177 +272,109 @@ async function layoutWords() {
 
   const heartHpx = (yMax - yMin) * unit;
 
-  // Жёстко подбираем fs: около 52 строк, чтобы точно не было пустых полос
-  let fs = Math.max(4.5, Math.min(12, heartW / 60));
+  // Базовый шрифт — мелкий, чтобы каждая строка помещалась
+  let fs = Math.max(4, Math.min(10, heartW / 85));
 
-  function measureAll(fontSize) {
-    ctx.font = `700 ${fontSize.toFixed(2)}px ${FONT_STACK}`;
-    let maxAsc = fontSize * 0.85;
-    let maxDesc = fontSize * 0.28;
-    const items = phrases.map(text => {
-      const m = ctx.measureText(text);
-      if (m.actualBoundingBoxAscent) maxAsc = Math.max(maxAsc, m.actualBoundingBoxAscent);
-      if (m.actualBoundingBoxDescent) maxDesc = Math.max(maxDesc, m.actualBoundingBoxDescent);
-      return { text, w: Math.max(m.width, 3) };
-    });
-    return { items, rowH: maxAsc + maxDesc + 0.6 };
-  }
+  ctx.font = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
+  const rowH = fs * 1.05; // плотно по вертикали
 
-  let measured = measureAll(fs);
-  const desiredRows = 54;
-  fs = Math.max(4.5, Math.min(12, heartHpx / (desiredRows * 1.06)));
-  measured = measureAll(fs);
-  const rowH = measured.rowH;
+  const wordPool = phrases.map(text => {
+    const m = ctx.measureText(text);
+    return { text, w: Math.max(m.width, 2.5) };
+  });
 
-  const wordPoolBase = measured.items;
-
-  const shortList = [...wordPoolBase].sort((a, b) => a.w - b.w);
-  const longList = [...wordPoolBase].sort((a, b) => b.w - a.w);
+  const shortWords = [...wordPool].sort((a, b) => a.w - b.w);
+  const mediumWords = [...wordPool].sort((a, b) => a.w - b.w);
 
   let shortPtr = 0;
-  let longPtr = 0;
+  let medPtr = 0;
 
-  function takeWordForWidth(spanW, preferShort) {
-    if (preferShort) {
-      for (let i = shortPtr; i < shortList.length; i++) {
-        const cand = shortList[i];
-        if (cand.w >= spanW * 0.25 && cand.w <= spanW * 1.45) {
-          shortPtr = (i + 1) % shortList.length;
+  function nextWord(maxW) {
+    // Если строка узкая — берём самое короткое слово, которое влезает
+    if (maxW < fs * 6) {
+      for (let i = 0; i < shortWords.length; i++) {
+        const cand = shortWords[(shortPtr + i) % shortWords.length];
+        if (cand.w <= maxW * 1.05) {
+          shortPtr = (shortPtr + i + 1) % shortWords.length;
           return cand;
         }
       }
-      const cand = shortList[shortPtr % shortList.length];
+      const cand = shortWords[shortPtr % shortWords.length];
       shortPtr++;
       return cand;
-    } else {
-      for (let i = longPtr; i < longList.length; i++) {
-        const cand = longList[i];
-        if (cand.w <= spanW * 1.25) {
-          longPtr = (i + 1) % longList.length;
-          return cand;
-        }
-      }
-      const cand = longList[longPtr % longList.length];
-      longPtr++;
-      return cand;
     }
+
+    // Для широких строк берём слово из средних, чтобы не было гигантских пробелов
+    for (let i = 0; i < mediumWords.length; i++) {
+      const cand = mediumWords[(medPtr + i) % mediumWords.length];
+      if (cand.w >= maxW * 0.35 && cand.w <= maxW * 1.1) {
+        medPtr = (medPtr + i + 1) % mediumWords.length;
+        return cand;
+      }
+    }
+    const cand = mediumWords[medPtr % mediumWords.length];
+    medPtr++;
+    return cand;
   }
 
-  const totalRows = Math.max(1, Math.floor(heartHpx / rowH));
-  const spans = [];
-
-  for (let r = 0; r < totalRows; r++) {
-    const yNorm = yMin + (r + 0.5) * (heartHpx / totalRows) / unit;
+  // Идём по строкам с шагом rowH, но проверяем, что каждая строка реально заполнена
+  for (let y = cy + yMin * unit; y <= cy + yMax * unit; y += rowH) {
+    const yNorm = (y - cy) / unit;
     const intervals = getSpansAtY(normPts, yNorm);
-    const yPx = cy + yNorm * unit;
+    if (!intervals.length) continue;
 
     for (const [a, b] of intervals) {
-      const padX = Math.max(0.3, fs * 0.04);
+      const padX = 0.5;
       const x0 = cx + a * unit + padX;
       const x1 = cx + b * unit - padX;
       const W = x1 - x0;
-      if (W < fs * 0.5) continue;
-      spans.push({ row: r, y: yPx, x0, x1, w: W, items: [], rowCenterX: (x0 + x1) / 2 });
-    }
-  }
+      if (W < fs * 0.4) continue;
 
-  for (const span of spans) {
-    const W = span.w;
+      let cursor = x0;
+      let col = 0;
 
-    if (W < fs * 3.5) {
-      const wItem = takeWordForWidth(W, true);
-      span.items.push({ ...wItem, sx: W / wItem.w, gap: 0 });
-    } else {
-      const minGap = Math.max(0.4, fs * 0.11);
-      const targetMin = W * 0.95;
-      const targetMax = W * 1.01;
-      const group = [];
-      let sumW = 0;
-      let safety = 0;
-      while (safety < 25) {
-        const cand = takeWordForWidth(W, false);
-        const added = cand.w + (group.length > 0 ? minGap : 0);
-        if (group.length >= 2 && sumW + added > targetMax) break;
-        if (group.length >= 1 && sumW + added > W * 1.4) break;
-        group.push(cand);
-        sumW += cand.w;
-        if (sumW >= targetMin && group.length >= 2) break;
-        safety++;
-      }
-      if (group.length === 0) {
-        const cand = takeWordForWidth(W, true);
-        group.push(cand);
-        sumW = cand.w;
-      }
+      // Заполняем строку до самого правого края
+      while (cursor < x1 - fs * 0.3) {
+        const remaining = x1 - cursor;
+        const cand = nextWord(remaining);
 
-      const k = group.length;
-      if (k === 1) {
-        const sx = Math.min(1.4, W / group[0].w);
-        span.items.push({ ...group[0], sx, gap: 0 });
-      } else {
-        const gapTotal = W - sumW;
-        if (gapTotal >= (k - 1) * minGap) {
-          // Равномерно заполняем пробелы, но не даём одному пробелу стать больше fs*1.2
-          const maxGap = Math.max(minGap, fs * 1.1);
-          const perGap = gapTotal / (k - 1);
-          if (perGap <= maxGap) {
-            for (const it of group) span.items.push({ ...it, sx: 1, gap: perGap });
-          } else {
-            // Если пробелы слишком большие — добавляем ещё слов
-            let guard = 0;
-            while (perGap > maxGap && guard < 10) {
-              const extra = takeWordForWidth(W, false);
-              group.push(extra);
-              sumW += extra.w + minGap;
-              guard++;
-              const newGap = (W - sumW) / (group.length - 1);
-              if (newGap <= maxGap && sumW <= W) break;
-            }
-            const finalGap = Math.max(minGap, (W - sumW) / (group.length - 1));
-            for (const it of group) span.items.push({ ...it, sx: 1, gap: finalGap });
-          }
-        } else {
-          const sx = Math.max(0.65, (W - (k - 1) * minGap) / sumW);
-          for (const it of group) span.items.push({ ...it, sx, gap: minGap });
+        let wScaled = cand.w;
+        let sx = 1;
+
+        // Если последнее слово в строке, растягиваем его на остаток (без дыр)
+        if (remaining < cand.w * 1.35) {
+          sx = remaining / cand.w;
+          wScaled = remaining;
+        } else if (remaining < cand.w * 2.2 && remaining > cand.w * 1.4) {
+          // Если остаток чуть больше слова — слегка растянем, чтобы закрыть строку
+          sx = Math.min(1.6, remaining / cand.w);
+          wScaled = cand.w * sx;
         }
+
+        const centerX = cursor + wScaled / 2;
+        placedWords.push({
+          text: cand.text,
+          x: centerX,
+          y: y,
+          sx: sx,
+          row: Math.round((y - (cy + yMin * unit)) / rowH),
+          col: col,
+          spanCenterX: (x0 + x1) / 2,
+          spanWidth: W
+        });
+
+        cursor += wScaled + Math.max(1.2, fs * 0.2);
+        col++;
       }
-    }
-
-    const items = span.items;
-    const k = items.length;
-    let totalUsed = 0;
-    for (let i = 0; i < k; i++) {
-      totalUsed += items[i].w * items[i].sx;
-      if (i < k - 1) totalUsed += items[i].gap;
-    }
-    let cursor = span.x0;
-    const residual = W - totalUsed;
-    const extraGap = (k > 1) ? residual / (k - 1) : 0;
-
-    for (let i = 0; i < k; i++) {
-      const it = items[i];
-      const wScaled = it.w * it.sx;
-      const centerX = cursor + wScaled / 2;
-      placedWords.push({
-        text: it.text,
-        x: centerX,
-        y: span.y,
-        sx: it.sx,
-        row: span.row,
-        col: i,
-        spanCenterX: span.rowCenterX,
-        spanWidth: span.w
-      });
-      cursor += wScaled + it.gap + (k > 1 ? extraGap : 0);
     }
   }
 
+  // Порядок появления: края → центр
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanWidth / 2);
     const distFromCenter = Math.abs(w.x - w.spanCenterX) / halfSpan;
     w.side = w.x < w.spanCenterX ? 0 : 1;
-    w.waveLevel = 1 - distFromCenter;
-    w.waveLevel += (w.row / Math.max(1, totalRows)) * 0.06;
+    w.waveLevel = 1 - distFromCenter + (w.row / 100) * 0.05;
   }
 
   placedWords.sort((a, b) => {
@@ -490,7 +427,7 @@ function renderFrame(now) {
 
   const total = placedWords.length || 1;
   const elapsed = now - animStartTime;
-  const step = Math.max(5, 4800 / total);
+  const step = Math.max(4, 5000 / total);
   const allWordsEnd = total * step + 600;
 
   const twinkleActive = elapsed > allWordsEnd;
