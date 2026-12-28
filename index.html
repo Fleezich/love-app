@@ -13,7 +13,7 @@
     height: 100dvh;
     overflow: hidden;
     background: #000000;
-    font-family: 'Segoe UI', 'Noto Sans', system-ui, -apple-system, sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
     color: #fff;
     user-select: none;
     -webkit-user-select: none;
@@ -33,7 +33,11 @@
     box-sizing: border-box;
     transition: opacity 0.7s ease, visibility 0.7s;
   }
-  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  #loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 
   #loading-text {
     color: #ffffff;
@@ -52,7 +56,10 @@
     transition: opacity 0.5s ease, transform 0.5s ease;
     min-height: 22px;
   }
-  #loaded-text.show { opacity: 1; transform: translateY(0); }
+  #loaded-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
 
   #start-btn {
     margin-top: 26px;
@@ -70,8 +77,14 @@
     box-shadow: 0 0 22px rgba(255, 105, 180, 0.65);
     pointer-events: none;
   }
-  #start-btn.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
-  #start-btn:active { transform: scale(0.95); }
+  #start-btn.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  #start-btn:active {
+    transform: scale(0.95);
+  }
 
   #canvas {
     position: fixed;
@@ -82,7 +95,9 @@
     opacity: 0;
     transition: opacity 0.8s ease;
   }
-  #canvas.active { opacity: 1; }
+  #canvas.active {
+    opacity: 1;
+  }
 
   #replay {
     position: fixed;
@@ -103,7 +118,10 @@
     pointer-events: none;
     z-index: 10;
   }
-  #replay.visible { opacity: 1; pointer-events: auto; }
+  #replay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
 </style>
 </head>
 <body>
@@ -164,19 +182,27 @@ const phrases = [
   "Ti amo tanto", "Ich liebe dich so", "Ik hou van jou", "أنا أحبك",
   "Я люблю тебя", "Я кахаю цябе", "Я кохаю тебе", "Сағындым сені",
   "Би чамайг хайртай", "Tôi yêu em", "Em yêu anh nhiều", "ฉันรักเธอมาก",
-  "愛してるよ", "Люблю", "Кохаю", "Кохання", "Сердце", "Ты моё всё",
-  "Ты солнце", "Моё сердце", "Навсегда", "Ты и я", "Только ты",
-  "С тобой", "Ты лучший", "Ты лучшая", "Ты чудо", "Мой мир",
-  "Моя жизнь", "Моё счастье", "Моя любовь", "Будь со мной", "Рядом",
-  "Обнимаю", "Целую", "Скучаю", "Жду", "Ты мой", "Ты моя",
-  "Родной", "Родная", "Солнышко", "Зайка", "Котёнок", "Ангел",
-  "Мечта", "Судьба", "Счастье", "Любовь", "Я", "Ты", "Мы",
-  "Моё", "Моя", "Мой", "Love", "Amor", "Amo", "爱", "사랑", "Люб",
-  "Я", "Ты", "Мы", "Он", "Она", "Ты", "Я", "Love", "Amo", "Amor",
-  "爱", "사랑", "Люб", "Моё", "Мой", "Моя", "Ты", "Я", "Сердце",
-  "Любовь", "Счастье", "Ангел", "Рядом", "Навсегда", "Солнце", "Свет",
-  "Тепло", "Нежно", "Вечно", "Мило", "Чудо", "Мечта", "Судьба", "Рай",
-  "Мир", "Жизнь", "Смысл", "Свет", "Луч", "Звезда", "Луна", "Солнце"
+  "愛してるよ",
+  "Люблю", "Кохаю", "Кохання", "Сердце", "Ты моё всё", "Ты солнце",
+  "Моё сердце", "Навсегда", "Ты и я", "Только ты", "С тобой", "Ты лучший",
+  "Ты лучшая", "Ты чудо", "Мой мир", "Моя жизнь", "Моё счастье", "Моя любовь",
+  "Будь со мной", "Рядом", "Обнимаю", "Целую", "Скучаю", "Жду", "Ты мой",
+  "Ты моя", "Родной", "Родная", "Солнышко", "Зайка", "Котёнок", "Ангел",
+  "Мечта", "Судьба", "Счастье", "Любовь", "Любимая", "Любимый", "Милая",
+  "Милый", "Нежная", "Нежный", "Котик", "Малыш", "Малышка", "Детка",
+  "Радость", "Улыбка", "Нежность", "Вместе", "Всегда", "Вечно", "Навеки",
+  "Сильно", "Очень", "Крепко", "Тихо", "Ярко", "Светло", "Тепло", "Единственная",
+  "Единственный", "Моя душа", "Моё всё", "Только мы", "Останься", "Верю",
+  "Мечтаю", "Очень люблю", "Безумно люблю", "Сильно люблю", "Нежно люблю",
+  "Вечно люблю", "Я", "Ты", "Мы", "Моё", "Мой", "Моя", "Люб", "Свет",
+  "Love", "Amor", "Amo", "Amour", "Liebe", "Amore", "Liefde", "Kärlek",
+  "Elsker", "Rakkaus", "Miłość", "Láska", "Ljubav", "Cinta", "Sayang", "Mahal",
+  "Tresna", "Alofa", "Aroha", "Ofa", "Sarang", "Ai", "Dich", "Aime", "Te",
+  "Ti", "Agapi", "Ero", "Elske", "Älskar", "Elskar", "Ljubim", "Volim", "Draga",
+  "Dragi", "Iubire", "Iubi", "Kocham", "Mīlu", "Armastan", "Myliu", "Szerelem",
+  "爱", "愛", "사랑", "حب", "אהבה", "प्रेम", "प्यार", "மையல்", "காதல்", "అనుబంధం",
+  "ప్రేమ", "ಪ್ರೀತಿ", "സ്നേഹം", "ভালোবাসা", "ချစ်", "ຮັກ", "รัก", "Yêu", "Thương",
+  "Anh", "Em", "Mīlestība", "Meilė", "Љубав", "Любов"
 ];
 
 const loader = document.getElementById('loader');
@@ -186,6 +212,9 @@ const canvas = document.getElementById('canvas');
 const replayBtn = document.getElementById('replay');
 const ctx = canvas.getContext('2d');
 
+const settledCanvas = document.createElement('canvas');
+const settledCtx = settledCanvas.getContext('2d');
+
 let started = false;
 let running = false;
 let animFrame = null;
@@ -194,9 +223,14 @@ let placedWords = [];
 let heartPtsPx = [];
 let heartAlpha = 0;
 let animStartTime = 0;
+let allWordsEndTime = 0;
 let currentFs = 8;
+let settledCount = 0;
+let lastRenderTime = 0;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans Thai", sans-serif';
 
 function heartXY(t) {
   const x = 16 * Math.pow(Math.sin(t), 3);
@@ -239,21 +273,50 @@ function getViewport() {
   return { w, h };
 }
 
-function resizeCanvas() {
+function resizeCanvases() {
   const { w, h } = getViewport();
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
+  const pw = Math.round(w * dpr);
+  const ph = Math.round(h * dpr);
+
+  canvas.width = pw;
+  canvas.height = ph;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  settledCanvas.width = pw;
+  settledCanvas.height = ph;
+  settledCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   return { w, h, dpr };
 }
 
-const FONT_STACK = `"Segoe UI", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans Thai", system-ui, -apple-system, sans-serif`;
+function clearSettledLayer() {
+  const { w, h } = getViewport();
+  settledCtx.clearRect(0, 0, w, h);
+  settledCount = 0;
+}
+
+function dedupePhrases(arr) {
+  const seen = new Set();
+  const out = [];
+  for (const s of arr) {
+    const t = (s || '').trim();
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    out.push(t);
+  }
+  return out;
+}
+
+const uniquePhrases = dedupePhrases(phrases);
 
 async function layoutWords() {
-  const { w: vw, h: vh } = resizeCanvas();
+  const { w: vw, h: vh } = resizeCanvases();
+  clearSettledLayer();
 
-  const heartW = Math.min(vw * 0.96, vh * 0.74);
+  placedWords = [];
+
+  const heartW = Math.min(vw * 0.92, vh * 0.68);
   const unit = heartW / 32;
   const cx = vw / 2;
   const cy = vh / 2;
@@ -270,231 +333,475 @@ async function layoutWords() {
     y: cy + p.y * unit
   }));
 
-  const heartHpx = (yMax - yMin) * unit;
+  const yTopPx = cy + yMin * unit;
+  const yBotPx = cy + yMax * unit;
+  const heartHpx = yBotPx - yTopPx;
 
-  // Базовый шрифт — мелкий, чтобы каждая строка помещалась
-  let fs = Math.max(4, Math.min(10, heartW / 85));
+  // Подбираем базовый размер шрифта
+  const fs = Math.max(5.8, Math.min(14, heartW / 48));
+  currentFs = fs;
 
-  ctx.font = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
-  const rowH = fs * 1.05; // плотно по вертикали
+  const fontStr = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
 
-  const wordPool = phrases.map(text => {
+  // Точные вертикальные допуски строки
+  const maxAsc = fs * 0.82;
+  const maxDesc = fs * 0.24;
+  const vGap = Math.max(0.55, fs * 0.075);
+  const minStep = maxAsc + maxDesc + vGap;
+
+  // Измеряем все фразы
+  ctx.save();
+  ctx.font = fontStr;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  const measuredAll = [];
+  for (const text of uniquePhrases) {
     const m = ctx.measureText(text);
-    return { text, w: Math.max(m.width, 2.5) };
-  });
+    let inkLeft = m.actualBoundingBoxLeft ?? 0;
+    let inkRight = m.actualBoundingBoxRight ?? m.width;
+    if (!(inkLeft + inkRight > 0.5)) {
+      inkLeft = 0;
+      inkRight = m.width;
+    }
+    let asc = m.actualBoundingBoxAscent ?? fs * 0.75;
+    let desc = m.actualBoundingBoxDescent ?? fs * 0.2;
+    if (asc + desc < fs * 0.35) {
+      asc = fs * 0.75;
+      desc = fs * 0.2;
+    }
+    if (asc < fs * 0.35) asc = fs * 0.75;
 
-  const shortWords = [...wordPool].sort((a, b) => a.w - b.w);
-  const mediumWords = [...wordPool].sort((a, b) => a.w - b.w);
+    const inkW = Math.max(inkLeft + inkRight, 1.2);
+    // Отсекаем совсем экстремально высокие глифы, которые пришлось бы слишком сплющивать
+    if (asc > fs * 1.55 || desc > fs * 0.75) continue;
 
-  let shortPtr = 0;
-  let medPtr = 0;
+    measuredAll.push({
+      text,
+      inkW,
+      inkLeft,
+      inkRight,
+      asc,
+      desc
+    });
+  }
+  ctx.restore();
 
-  function nextWord(maxW) {
-    // Если строка узкая — берём самое короткое слово, которое влезает
-    if (maxW < fs * 6) {
-      for (let i = 0; i < shortWords.length; i++) {
-        const cand = shortWords[(shortPtr + i) % shortWords.length];
-        if (cand.w <= maxW * 1.05) {
-          shortPtr = (shortPtr + i + 1) % shortWords.length;
-          return cand;
+  const poolAsc = [...measuredAll].sort((a, b) => a.inkW - b.inkW);
+  const shortest = poolAsc[0];
+  const ptrState = { idx: 0 };
+
+  // Рассчитываем число строк так, чтобы заполнить от самой макушки до самого кончика
+  const availBaselineSpan = Math.max(minStep, (yBotPx - maxDesc) - (yTopPx + maxAsc));
+  const numIntervals = Math.max(0, Math.floor(availBaselineSpan / minStep));
+  const rowsCount = numIntervals + 1;
+  const actualStep = numIntervals > 0 ? availBaselineSpan / numIntervals : 0;
+
+  const padX = 0.25;
+  const minGap = Math.max(1.0, fs * 0.16);
+  const maxGap = Math.max(2.2, fs * 0.42);
+
+  function pickCandidate(remaining, W, isFirst, rowUsedSet) {
+    // Если строка очень узкая или первая и широкое место — подбираем аккуратно
+    let best = null;
+    let bestScore = Infinity;
+
+    // Проходим по кругу по всему пулу, чтобы использовать разные языки
+    const n = measuredAll.length;
+    for (let k = 0; k < n; k++) {
+      const cand = measuredAll[(ptrState.idx + k) % n];
+      if (rowUsedSet.has(cand.text)) continue;
+      if (cand.inkW > remaining + 0.001) continue;
+
+      let penalty = 0;
+      if (isFirst) {
+        if (W > shortest.inkW * 2.4) {
+          // В широкой строке первое слово не должно быть слишком крошечным и не должно занимать почти всю строку
+          const idealMin = W * 0.18;
+          const idealMax = W * 0.68;
+          if (cand.inkW < idealMin) penalty += (idealMin - cand.inkW) * 2.5;
+          if (cand.inkW > idealMax) penalty += (cand.inkW - idealMax) * 2.5;
+        }
+      } else {
+        // Если оставшегося места чуть больше кандидата — это идеальный "финишер"
+        const leftover = remaining - cand.inkW;
+        if (leftover <= maxGap) {
+          penalty -= 1000 - leftover; // сильно предпочитаем слово, которое точно закрывает строку
+        } else {
+          // Иначе предпочитаем не слишком мелкие слова на большом остатке
+          if (cand.inkW < Math.min(remaining * 0.18, fs * 2.0)) {
+            penalty += 200;
+          }
         }
       }
-      const cand = shortWords[shortPtr % shortWords.length];
-      shortPtr++;
-      return cand;
-    }
 
-    // Для широких строк берём слово из средних, чтобы не было гигантских пробелов
-    for (let i = 0; i < mediumWords.length; i++) {
-      const cand = mediumWords[(medPtr + i) % mediumWords.length];
-      if (cand.w >= maxW * 0.35 && cand.w <= maxW * 1.1) {
-        medPtr = (medPtr + i + 1) % mediumWords.length;
-        return cand;
+      // Небольшой штраф за повторение длинных слов подряд не нужен, но штрафуем за несоответствие
+      penalty += Math.abs((ptrState.idx + k) % n - ptrState.idx) * 0.001;
+
+      if (penalty < bestScore) {
+        bestScore = penalty;
+        best = { cand, poolIndex: (ptrState.idx + k) % n };
+        if (penalty <= -999) break; // нашли идеального финишера
       }
     }
-    const cand = mediumWords[medPtr % mediumWords.length];
-    medPtr++;
-    return cand;
+
+    if (best) {
+      ptrState.idx = (best.poolIndex + 1) % n;
+      return best.cand;
+    }
+    return null;
   }
 
-  // Идём по строкам с шагом rowH, но проверяем, что каждая строка реально заполнена
-  for (let y = cy + yMin * unit; y <= cy + yMax * unit; y += rowH) {
-    const yNorm = (y - cy) / unit;
+  function packSpan(x0, x1, rowUsedSet) {
+    const W = x1 - x0;
+    if (W < 0.6) return [];
+
+    // Совсем узкий кончик/выступ: берём самое короткое слово и точно вписываем по ширине
+    if (W < shortest.inkW * 1.05) {
+      return [{
+        word: shortest,
+        sx: W / shortest.inkW,
+        finalW: W
+      }];
+    }
+
+    // Если в строку помещается только 1 слово — подбираем слово, ближайшее по ширине к W (чтобы sx был близок к 1)
+    if (W < shortest.inkW * 1.75) {
+      let best = shortest;
+      let bestDiff = Infinity;
+      const n = measuredAll.length;
+      for (let k = 0; k < n; k++) {
+        const c = measuredAll[(ptrState.idx + k) % n];
+        if (c.inkW >= W * 0.55 && c.inkW <= W * 1.18) {
+          const diff = Math.abs(c.inkW - W);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            best = c;
+          }
+        }
+      }
+      return [{
+        word: best,
+        sx: W / best.inkW,
+        finalW: W
+      }];
+    }
+
+    // Многократное заполнение строки
+    const chosen = [];
+    let sumW = 0;
+
+    while (chosen.length < 18) {
+      const gapsNeeded = chosen.length > 0 ? minGap : 0;
+      const remaining = W - sumW - gapsNeeded;
+      if (remaining < shortest.inkW * 0.55) break;
+
+      const cand = pickCandidate(remaining, W, chosen.length === 0, rowUsedSet);
+      if (!cand) {
+        // Запасной вариант — самое короткое слово, если оно влезает
+        if (shortest.inkW <= remaining) {
+          chosen.push(shortest);
+          rowUsedSet.add(shortest.text);
+          sumW += shortest.inkW;
+          continue;
+        } else {
+          break;
+        }
+      }
+
+      chosen.push(cand);
+      rowUsedSet.add(cand.text);
+      sumW += cand.inkW;
+    }
+
+    if (chosen.length === 0) {
+      return [{
+        word: shortest,
+        sx: W / shortest.inkW,
+        finalW: W
+      }];
+    }
+
+    const k = chosen.length;
+    const free = Math.max(0, W - sumW - (k - 1) * minGap);
+
+    if (k === 1) {
+      const sx = W / sumW;
+      return [{
+        word: chosen[0],
+        sx,
+        finalW: W
+      }];
+    }
+
+    // Сначала раздаём свободное место в промежутки (до maxGap), остаток — в лёгкое растяжение слов
+    const maxExtraGapTotal = (k - 1) * Math.max(0, maxGap - minGap);
+    const extraToGaps = Math.min(free, maxExtraGapTotal);
+    const gap = minGap + extraToGaps / (k - 1);
+    const rem = Math.max(0, free - extraToGaps);
+    const sxAll = 1 + rem / sumW;
+
+    const out = [];
+    for (let i = 0; i < k; i++) {
+      const w = chosen[i];
+      const finalW = w.inkW * sxAll;
+      out.push({
+        word: w,
+        sx: sxAll,
+        finalW,
+        gapAfter: i < k - 1 ? gap : 0
+      });
+    }
+    return out;
+  }
+
+  // Идём по строкам строго от yTopPx до yBotPx
+  for (let r = 0; r < rowsCount; r++) {
+    const baselineY = (yTopPx + maxAsc) + r * actualStep;
+    const yCenter = baselineY + (maxDesc - maxAsc) / 2;
+    const yNorm = (yCenter - cy) / unit;
+
     const intervals = getSpansAtY(normPts, yNorm);
     if (!intervals.length) continue;
 
-    for (const [a, b] of intervals) {
-      const padX = 0.5;
-      const x0 = cx + a * unit + padX;
-      const x1 = cx + b * unit - padX;
-      const W = x1 - x0;
-      if (W < fs * 0.4) continue;
+    const rowUsedSet = new Set();
 
+    for (const [aNorm, bNorm] of intervals) {
+      const x0 = cx + aNorm * unit + padX;
+      const x1 = cx + bNorm * unit - padX;
+      if (x1 - x0 < 0.7) continue;
+
+      const packed = packSpan(x0, x1, rowUsedSet);
+      if (!packed.length) continue;
+
+      const spanCenterX = (x0 + x1) / 2;
+      const spanW = x1 - x0;
       let cursor = x0;
-      let col = 0;
 
-      // Заполняем строку до самого правого края
-      while (cursor < x1 - fs * 0.3) {
-        const remaining = x1 - cursor;
-        const cand = nextWord(remaining);
+      for (let i = 0; i < packed.length; i++) {
+        const item = packed[i];
+        const w = item.word;
 
-        let wScaled = cand.w;
-        let sx = 1;
+        // Вертикальный масштаб: обычные слова не искажаем (sy=1),
+        // а слишком высокие скрипты слегка поджимаем, чтобы они не вышли за строку
+        let sy = 1;
+        if (w.asc > maxAsc) sy = Math.min(sy, maxAsc / w.asc);
+        if (w.desc > 0 && w.desc * sy > maxDesc) sy = Math.min(sy, maxDesc / w.desc);
 
-        // Если последнее слово в строке, растягиваем его на остаток (без дыр)
-        if (remaining < cand.w * 1.35) {
-          sx = remaining / cand.w;
-          wScaled = remaining;
-        } else if (remaining < cand.w * 2.2 && remaining > cand.w * 1.4) {
-          // Если остаток чуть больше слова — слегка растянем, чтобы закрыть строку
-          sx = Math.min(1.6, remaining / cand.w);
-          wScaled = cand.w * sx;
-        }
+        const sx = item.sx;
+        const finalW = w.inkW * sx;
+        const xOrigin = cursor + sx * w.inkLeft;
+        const inkCenterX = cursor + finalW / 2;
 
-        const centerX = cursor + wScaled / 2;
         placedWords.push({
-          text: cand.text,
-          x: centerX,
-          y: y,
-          sx: sx,
-          row: Math.round((y - (cy + yMin * unit)) / rowH),
-          col: col,
-          spanCenterX: (x0 + x1) / 2,
-          spanWidth: W
+          text: w.text,
+          xOrigin,
+          baselineY,
+          sx,
+          sy,
+          inkLeft: w.inkLeft,
+          inkRight: w.inkRight,
+          asc: w.asc,
+          desc: w.desc,
+          finalW,
+          cursorLeft: cursor,
+          inkCenterX,
+          row: r,
+          col: i,
+          spanCenterX,
+          spanW
         });
 
-        cursor += wScaled + Math.max(1.2, fs * 0.2);
-        col++;
+        cursor += finalW + (item.gapAfter || 0);
       }
     }
   }
 
-  // Порядок появления: края → центр
+  // Порядок появления: сначала края (с двух сторон), затем середина
   for (const w of placedWords) {
-    const halfSpan = Math.max(1, w.spanWidth / 2);
-    const distFromCenter = Math.abs(w.x - w.spanCenterX) / halfSpan;
-    w.side = w.x < w.spanCenterX ? 0 : 1;
-    w.waveLevel = 1 - distFromCenter + (w.row / 100) * 0.05;
+    const halfSpan = Math.max(1, w.spanW / 2);
+    const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
+    w.side = w.inkCenterX < w.spanCenterX ? 0 : 1;
+    // waveLevel: 0 — у самого края, 1 — в центре
+    w.waveLevel = (1 - distFromCenter) + (w.row / Math.max(1, rowsCount)) * 0.045;
   }
 
   placedWords.sort((a, b) => {
-    if (Math.abs(a.waveLevel - b.waveLevel) > 0.02) {
-      return a.waveLevel - b.waveLevel;
-    }
-    return (a.side - b.side) || (a.row - b.row) || (a.x - b.x);
+    const diff = a.waveLevel - b.waveLevel;
+    if (Math.abs(diff) > 0.015) return diff;
+    return (a.side - b.side) || (a.row - b.row) || (a.col - b.col);
   });
 
-  placedWords.forEach((w) => {
-    w.twinkleOffset = Math.random() * Math.PI * 2;
+  // Параметры случайного белого мерцания
+  placedWords.forEach((w, idx) => {
+    w.orderIdx = idx;
+    w.twinkleOffset = Math.random() * 1000;
     w.twinklePhase = Math.random();
   });
 
-  return { fs };
+  return { fs, total: placedWords.length };
 }
 
-function drawHeartPath() {
+function drawHeartPathOn(c) {
   if (heartPtsPx.length === 0) return;
-  ctx.beginPath();
-  ctx.moveTo(heartPtsPx[0].x, heartPtsPx[0].y);
+  c.beginPath();
+  c.moveTo(heartPtsPx[0].x, heartPtsPx[0].y);
   for (let i = 1; i < heartPtsPx.length; i++) {
-    ctx.lineTo(heartPtsPx[i].x, heartPtsPx[i].y);
+    c.lineTo(heartPtsPx[i].x, heartPtsPx[i].y);
   }
-  ctx.closePath();
+  c.closePath();
 }
 
 function lerp(a, b, t) {
   return a + (b - a) * Math.max(0, Math.min(1, t));
 }
 
+// Отрисовка слова на переданном контексте
+function drawWordOn(c, item, options) {
+  const { scaleMul = 1, color = '#ff69b4', glowColor = 'rgba(255,105,180,0.9)', glowBlur = 0 } = options || {};
+
+  c.save();
+  c.font = `700 ${currentFs.toFixed(2)}px ${FONT_STACK}`;
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
+  c.translate(item.xOrigin, item.baselineY);
+  c.scale(item.sx * scaleMul, item.sy * scaleMul);
+
+  if (glowBlur > 0.05) {
+    c.shadowColor = glowColor;
+    c.shadowBlur = glowBlur;
+  } else {
+    c.shadowBlur = 0;
+  }
+
+  c.fillStyle = color;
+  c.fillText(item.text, 0, 0);
+  c.restore();
+}
+
+function settleWord(item) {
+  const glow = Math.max(4, currentFs * 0.85);
+  drawWordOn(settledCtx, item, {
+    scaleMul: 1,
+    color: '#ff69b4',
+    glowColor: 'rgba(255, 105, 180, 0.95)',
+    glowBlur: glow
+  });
+}
+
 function renderFrame(now) {
+  // Ограничим частоту примерно 45 fps для экономии батареи в WebView
+  if (running && lastRenderTime && now - lastRenderTime < 20) {
+    animFrame = requestAnimationFrame(renderFrame);
+    return;
+  }
+  lastRenderTime = now;
+
   const { w: vw, h: vh } = getViewport();
   ctx.clearRect(0, 0, vw, vh);
 
-  if (heartAlpha > 0.005) {
+  const total = placedWords.length || 1;
+  const elapsed = now - animStartTime;
+
+  // 1. Фон-сердце (появляется в конце)
+  if (heartAlpha > 0.004) {
     ctx.save();
-    drawHeartPath();
-    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.12})`;
+    drawHeartPathOn(ctx);
+    ctx.fillStyle = `rgba(255, 105, 180, ${heartAlpha * 0.10})`;
     ctx.fill();
-    ctx.lineWidth = Math.max(1, currentFs * 0.11);
-    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.65})`;
+    ctx.lineWidth = Math.max(1.1, currentFs * 0.11);
+    ctx.strokeStyle = `rgba(255, 105, 180, ${heartAlpha * 0.62})`;
     ctx.shadowColor = 'rgba(255, 105, 180, 0.75)';
     ctx.shadowBlur = 12;
     ctx.stroke();
     ctx.restore();
   }
 
-  if (!running && placedWords.length === 0) return;
-
-  const total = placedWords.length || 1;
-  const elapsed = now - animStartTime;
-  const step = Math.max(4, 5000 / total);
-  const allWordsEnd = total * step + 600;
-
-  const twinkleActive = elapsed > allWordsEnd;
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 ${currentFs.toFixed(2)}px ${FONT_STACK}`;
-
-  for (let i = 0; i < total; i++) {
-    const item = placedWords[i];
-    const appearStart = i * step;
-    if (elapsed < appearStart) continue;
-
-    const appearT = Math.min(1, (elapsed - appearStart) / 180);
-    const pinkStart = appearStart + 380;
-    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 520));
-
-    const alpha = appearT;
-    const pop = lerp(0.72, 1, appearT);
-
-    let r = 255;
-    let g = Math.round(lerp(255, 105, pinkT));
-    let b = Math.round(lerp(255, 180, pinkT));
-
-    let glowWhite = 0;
-    if (twinkleActive) {
-      const period = 3500 + item.twinklePhase * 3000;
-      const localT = ((now - allWordsEnd) + item.twinkleOffset * 1000) % period;
-      if (localT < 1000) {
-        const k = Math.sin((localT / 1000) * Math.PI);
-        glowWhite = Math.max(0, k);
-      }
-    }
-
-    if (glowWhite > 0) {
-      g = Math.round(lerp(g, 255, glowWhite));
-      b = Math.round(lerp(b, 255, glowWhite));
-    }
-
-    ctx.save();
-    ctx.translate(item.x, item.y);
-    ctx.scale(item.sx * pop, pop);
-    ctx.globalAlpha = alpha;
-    ctx.font = `700 ${currentFs.toFixed(2)}px ${FONT_STACK}`;
-
-    if (glowWhite > 0.1) {
-      ctx.shadowColor = `rgba(255, 255, 255, ${glowWhite * 0.95})`;
-      ctx.shadowBlur = 10 * glowWhite;
-    } else if (pinkT > 0.08) {
-      ctx.shadowColor = `rgba(255, 105, 180, ${pinkT * 0.95})`;
-      ctx.shadowBlur = 5 * pinkT;
-    } else {
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.4)';
-      ctx.shadowBlur = 2;
-    }
-
-    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 1)`;
-    ctx.fillText(item.text, 0, 0);
-    ctx.restore();
+  // 2. Поселившиеся слова из кэша
+  if (settledCount > 0) {
+    ctx.drawImage(settledCanvas, 0, 0, vw, vh);
   }
 
-  if (elapsed > allWordsEnd) {
-    const t = Math.min(1, (elapsed - allWordsEnd) / 1100);
+  // 3. Активные (ещё не поселившиеся) слова
+  for (let i = settledCount; i < total; i++) {
+    const item = placedWords[i];
+    const appearStart = item.orderIdx * animStep;
+    if (elapsed < appearStart) break;
+
+    const appearT = Math.min(1, (elapsed - appearStart) / 180);
+    const pinkStart = appearStart + 360;
+    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 520));
+
+    const pop = lerp(0.72, 1, appearT);
+    const g = Math.round(lerp(255, 105, pinkT));
+    const b = Math.round(lerp(255, 180, pinkT));
+
+    drawWordOn(ctx, item, {
+      scaleMul: pop,
+      color: `rgba(255, ${g}, ${b}, 1)`,
+      glowColor: pinkT > 0.08
+        ? `rgba(255, 105, 180, ${pinkT * 0.95})`
+        : 'rgba(255, 255, 255, 0.55)',
+      glowBlur: pinkT > 0.08 ? lerp(3, 8, pinkT) : 3
+    });
+
+    // Если слово уже стало розовым — переносим его в settledCanvas
+    if (elapsed > pinkStart + 520) {
+      // но поселять нужно строго по порядку; цикл начнётся с settledCount, так что если pinkT==1 у текущего, поселим
+      while (settledCount < total) {
+        const s = placedWords[settledCount];
+        const sPinkEnd = s.orderIdx * animStep + 360 + 520;
+        if (elapsed > sPinkEnd) {
+          settleWord(s);
+          settledCount++;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+
+  // Если все слова поселились, обновляем границу
+  while (settledCount < total) {
+    const s = placedWords[settledCount];
+    const sPinkEnd = s.orderIdx * animStep + 360 + 520;
+    if (elapsed > sPinkEnd) {
+      settleWord(s);
+      settledCount++;
+    } else {
+      break;
+    }
+  }
+
+  // 4. Появление фона-сердца после полного заполнения
+  if (elapsed > allWordsEndTime) {
+    const t = Math.min(1, (elapsed - allWordsEndTime) / 1100);
     heartAlpha = lerp(0, 0.55, t);
   }
 
-  if (elapsed > allWordsEnd + 1200 && !replayBtn.classList.contains('visible')) {
+  // 5. Мерцание белым после полного заполнения
+  if (elapsed > allWordsEndTime + 400) {
+    const twinkleBase = now;
+    for (let i = 0; i < total; i++) {
+      const item = placedWords[i];
+      const period = 3500 + item.twinklePhase * 3200;
+      const localT = (twinkleBase + item.twinkleOffset) % period;
+      if (localT < 1000) {
+        const k = Math.sin((localT / 1000) * Math.PI);
+        if (k > 0.08) {
+          drawWordOn(ctx, item, {
+            scaleMul: 1,
+            color: `rgba(255, 255, 255, ${Math.min(1, k * 1.15)})`,
+            glowColor: `rgba(255, 255, 255, ${k * 0.95})`,
+            glowBlur: 13 * k
+          });
+        }
+      }
+    }
+  }
+
+  // 6. Кнопка повтора
+  if (elapsed > allWordsEndTime + 1300 && !replayBtn.classList.contains('visible')) {
     replayBtn.classList.add('visible');
   }
 
@@ -503,11 +810,19 @@ function renderFrame(now) {
   }
 }
 
+let animStep = 8;
+
 async function startAnimation() {
-  if (running) return;
+  if (running) {
+    running = false;
+    if (animFrame) cancelAnimationFrame(animFrame);
+  }
+
   running = true;
   replayBtn.classList.remove('visible');
   heartAlpha = 0;
+  settledCount = 0;
+  lastRenderTime = 0;
 
   try {
     if (document.fonts && document.fonts.ready) {
@@ -515,8 +830,12 @@ async function startAnimation() {
     }
   } catch (e) {}
 
-  const { fs } = await layoutWords();
-  currentFs = fs;
+  const layout = await layoutWords();
+  const total = layout.total || 1;
+
+  // Время появления всех слов ~ 4.2 сек
+  animStep = Math.max(3.5, 4200 / total);
+  allWordsEndTime = total * animStep + 600;
 
   animStartTime = performance.now();
   if (animFrame) cancelAnimationFrame(animFrame);
@@ -531,13 +850,10 @@ startBtn.addEventListener('click', () => {
   started = true;
   loader.classList.add('hidden');
   canvas.classList.add('active');
-  setTimeout(() => startAnimation(), 150);
+  setTimeout(() => startAnimation(), 120);
 });
 
 replayBtn.addEventListener('click', () => {
-  running = false;
-  if (animFrame) cancelAnimationFrame(animFrame);
-  placedWords = [];
   startAnimation();
 });
 
@@ -546,8 +862,7 @@ window.addEventListener('resize', () => {
   if (!started) return;
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (!running) {
-      resizeCanvas();
+    if (running) {
       startAnimation();
     }
   }, 250);
