@@ -63,26 +63,27 @@ if (tg) { tg.ready(); tg.expand(); }
 
 const CENTER_RUSSIAN = "Я люблю тебя";
 
-// Уникальные переводы «Я люблю тебя» (простые письменности для предсказуемых метрик)
+// Расширенный список уникальных переводов «Я люблю тебя»
 const phrasesRaw = [
+  // Латинские языки и варианты
   "I love you", "Love you", "I love you so much", "I really love you", "I adore you",
   "Je t'aime", "Je t'aime fort", "Je t'aime beaucoup", "Je t'adore", "Moi je t'aime",
   "Te amo", "Te quiero", "Yo te amo", "Te amo mucho", "Te quiero mucho", "Te adoro",
-  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb", "Ich hab dich lieb",
+  "Ich liebe dich", "Ich liebe dich sehr", "Hab dich lieb", "Ich hab dich lieb", "Ich liebe dich so",
   "Ti amo", "Io ti amo", "Ti amo tanto", "Ti voglio bene", "Ti voglio tanto bene",
-  "Eu te amo", "Eu amo você", "Amo-te", "Eu te amo muito",
-  "Ik hou van je", "Ik hou van jou", "Ik zie je graag",
-  "Kocham cię", "Ja cię kocham", "Kocham cię bardzo",
+  "Eu te amo", "Eu amo você", "Amo-te", "Eu te amo muito", "Amo-te muito",
+  "Ik hou van je", "Ik hou van jou", "Ik zie je graag", "Ik hou zoveel van je",
+  "Kocham cię", "Ja cię kocham", "Kocham cię bardzo", "Bardzo cię kocham",
   "Miluji tě", "Miluju tě", "Já miluji tě", "Miluji tě moc",
   "Seni seviyorum", "Seni çok seviyorum", "Seni sev",
   "Mahal kita", "Mahal na mahal kita", "Iniibig kita", "Minamahal kita",
-  "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu", "Saya cinta padamu",
-  "Nakupenda", "Ninakupenda",
-  "Volim te", "Ja te volim", "Volim te jako", "Volim te puno",
-  "Te iubesc", "Eu te iubesc", "Te iubesc mult", "Te iubesc enorm",
-  "Jeg elsker dig", "Jeg elsker deg",
+  "Saya cinta kamu", "Aku cinta kamu", "Aku sayang kamu", "Saya sayang kamu", "Saya cinta padamu", "Aku cinta padamu",
+  "Nakupenda", "Ninakupenda", "Nakupenda sana",
+  "Volim te", "Ja te volim", "Volim te jako", "Volim te puno", "Volim te mnogo",
+  "Te iubesc", "Eu te iubesc", "Te iubesc mult", "Te iubesc enorm", "Te ador",
+  "Jeg elsker dig", "Jeg elsker deg", "Jeg elsker dig meget",
   "Jag älskar dig", "Jag älskar dig så", "Eg elskar deg",
-  "Minä rakastan sinua", "Rakastan sinua",
+  "Minä rakastan sinua", "Rakastan sinua", "Rakastan sinua paljon",
   "Tave myliu", "Aš tave myliu", "Labai tave myliu",
   "Es tevi mīlu", "Ma armastan sind",
   "Szeretlek", "Szeretlek nagyon", "T'estimo",
@@ -108,18 +109,34 @@ const phrasesRaw = [
   "Chan rak khun", "Phom rak khun", "Chan rak theu",
   "Saya cinta awak", "Aku cinta awak", "Saya sayang awak",
   "Ya tebya lyublyu", "Lyublyu tebya",
+  // Дополнительные короткие/редкие латиницей
+  "Te amo mucho más", "Je t'aime tant", "Ti amo davvero", "Ich liebe dich so sehr",
+  "Miluju tě moc", "Kocham cię nad życie", "Jag älskar dig mycket",
+  "Ik hou van je heel veel", "Te quiero muchísimo", "Eu te amo demais",
+  "Seni seviyorum canım", "Mahal na mahal kita", "Sayang kamu", "Cinta kamu",
+  "Aku sayang awak", "Saya cinta awak", "Volim te puno", "Te iubesc mult",
+  "Szeretlek nagyon", "Ľúbim ťa", "Milujem ťa", "Tave myliu labai",
+  // Кириллица (кроме русского)
   "Я цябе кахаю", "Я кахаю цябе", "Я тебе кохаю", "Я кохаю тебе",
   "Мен сени сүйемін", "Сені сүйемін", "Би чамд хайртай",
   "Волим те", "Ја те волим", "Ljubim te",
   "Обичам те", "Аз те обичам", "Обожавам те",
   "Те сакам", "Јас те сакам",
   "Ľúbim ťa", "Milujem ťa",
+  // Греческий, грузинский, армянский
   "Σ'αγαπώ", "Σε αγαπώ", "Εγώ σ'αγαπώ",
   "მე შენ მიყვარხარ", "მიყვარხარ",
   "Ես քեզ սիրում եմ",
+  // CJK и корейский
   "愛してる", "愛してるよ", "愛してます", "あなたを愛してる",
   "사랑해", "사랑해요", "너를 사랑해", "널 사랑해",
-  "我爱你", "我愛你"
+  "我爱你", "我愛你",
+  // Короткие формы
+  "Love", "Amor", "Amo", "Liebe", "Amore", "Liefde", "Kärlek", "Elsker", "Rakkaus",
+  "Miłość", "Láska", "Ljubav", "Cinta", "Sayang", "Mahal", "Tresna", "Alofa", "Aroha",
+  "Ofa", "Sarang", "Ai", "Agapi", "Ero", "Elske", "Älskar", "Elskar", "Ljubim", "Volim",
+  "Draga", "Iubire", "Kocham", "Mīlu", "Armastan", "Myliu", "Szerelem",
+  "爱", "愛", "사랑"
 ];
 
 const uniquePhrases = Array.from(new Set(phrasesRaw.map(s => s.trim()).filter(Boolean)))
@@ -145,6 +162,7 @@ let placedWords = [];
 let heartPtsPx = [];
 let heartAlpha = 0;
 let animStartTime = 0;
+let edgePhaseEndTime = 0;
 let allWordsEndTime = 0;
 let currentFs = 9;
 let settledCount = 0;
@@ -214,8 +232,8 @@ async function layoutWords() {
   clearSettledLayer();
   placedWords = [];
 
-  // Приоритет мобильной вёрстки: сердце вписываем в меньшую сторону экрана
-  const heartW = Math.min(vw * 0.94, vh * 0.72);
+  // Адаптация под мобильный экран: сердце занимает ~92% ширины и до 70% высоты
+  const heartW = Math.min(vw * 0.92, vh * 0.70);
   const unit = heartW / 32;
   const cx = vw / 2;
   const cy = vh / 2;
@@ -232,8 +250,8 @@ async function layoutWords() {
   const yBotPx = cy + yMax * unit;
   const heartHpx = yBotPx - yTopPx;
 
-  // Подбор шрифта под мобильный экран (чуть мельче, чтобы точно без наложений)
-  const fs = Math.max(6.8, Math.min(13.5, heartW / 26));
+  // Подбор шрифта: чуть мельче на мобилке, чтобы рядов было больше и не было наложений
+  const fs = Math.max(6.4, Math.min(12.5, heartW / 30));
   currentFs = fs;
   const fontStr = `700 ${fs.toFixed(2)}px ${FONT_STACK}`;
 
@@ -266,7 +284,7 @@ async function layoutWords() {
 
   const padX = Math.max(1.5, fs * 0.16);
   const minGap = Math.max(2, fs * 0.26);
-  const maxGap = Math.max(minGap, fs * 0.9);
+  const maxGap = Math.max(minGap, fs * 0.85);
 
   function pickWord(remainingW, isFirst, W, rowUsed) {
     const n = measured.length;
@@ -278,12 +296,10 @@ async function layoutWords() {
       const c = measured[idx];
       if (rowUsed.has(c.text)) continue;
       if (c.w > remainingW) continue;
+      if (c.isCenterReserved) continue;
 
       const used = usedCount.get(c.text) || 0;
-      let score = used * 500;
-
-      // Центральное русское слово не тратим в других местах
-      if (c.isCenterReserved) continue;
+      let score = used * 600;
 
       if (isFirst) {
         if (W > fs * 8) {
@@ -320,7 +336,7 @@ async function layoutWords() {
     const chosen = [];
     let sumW = 0;
 
-    while (chosen.length < 16) {
+    while (chosen.length < 14) {
       const gaps = chosen.length > 0 ? chosen.length * minGap : 0;
       const remaining = W - sumW - gaps;
       if (remaining < shortest.w) break;
@@ -334,7 +350,6 @@ async function layoutWords() {
     }
 
     if (chosen.length === 0) {
-      // fallback без центрального русского
       const fallback = measured.find(m => !m.isCenterReserved) || shortest;
       usedCount.set(fallback.text, (usedCount.get(fallback.text) || 0) + 1);
       return [{
@@ -422,8 +437,7 @@ async function layoutWords() {
     }
   }
 
-  // === Принудительно ставим русское «Я люблю тебя» в центр ===
-  // Ищем слово, ближайшее к геометрическому центру сердца
+  // Центральное русское слово
   const centerTargetY = cy + (yMin + yMax) * 0.48 * unit;
   let centerIdx = -1;
   let bestDist = Infinity;
@@ -446,7 +460,6 @@ async function layoutWords() {
     const centerW = Math.max(mCenter.width, 1.5);
     ctx.restore();
 
-    // Если русское слово шире ячейки — аккуратно сжимаем его внутри ячейки
     let scale = 1;
     if (centerW > cellW) {
       scale = cellW / centerW;
@@ -456,32 +469,42 @@ async function layoutWords() {
     target.w = centerW * scale;
     target.sx = scale;
     target.sy = scale;
-    // Центрируем в пределах ячейки, чтобы не выйти за края
     target.xOrigin = target.cellLeft + (cellW - target.w) / 2;
     target.inkCenterX = target.cellLeft + cellW / 2;
     target.isCenterRus = true;
   }
 
-  // Порядок: сначала края (внешние 35%), строго сверху вниз; затем середина сверху вниз
+  // Разделение на фазы: 0 — края (внешние 30% полосы), 1 — середина
   for (const w of placedWords) {
     const halfSpan = Math.max(1, w.spanW / 2);
     const distFromCenter = Math.min(1, Math.abs(w.inkCenterX - w.spanCenterX) / halfSpan);
     const yNorm01 = (w.baselineY - yTopPx) / Math.max(1, heartHpx);
 
-    w.isEdge = distFromCenter > 0.65;
+    w.isEdge = distFromCenter > 0.68;
     w.phase = w.isEdge ? 0 : 1;
     w.waveLevel = w.phase * 100 + yNorm01 * 10 + (1 - distFromCenter);
   }
 
   placedWords.sort((a, b) => a.waveLevel - b.waveLevel);
 
+  const edgeCount = placedWords.filter(w => w.phase === 0).length;
+  const middleCount = placedWords.length - edgeCount;
+
+  // Скорость: края быстро (~2.2с), середина (~2.2с)
+  const edgeStep = edgeCount > 0 ? Math.max(2.2, 2200 / edgeCount) : 4;
+  const middleStep = middleCount > 0 ? Math.max(2.2, 2200 / middleCount) : 4;
+
   placedWords.forEach((w, idx) => {
     w.orderIdx = idx;
     w.twinkleOffset = Math.random() * 1000;
     w.twinklePhase = Math.random();
+    w.twinkleIsWhite = Math.random() < 0.35;
   });
 
-  return { fs, total: placedWords.length };
+  const edgeDuration = edgeCount * edgeStep + 500;
+  const totalDuration = edgeDuration + middleCount * middleStep + 500;
+
+  return { fs, total: placedWords.length, edgeDuration, totalDuration };
 }
 
 function drawHeartPathOn(c) {
@@ -565,9 +588,9 @@ function renderFrame(now) {
     const appearStart = item.orderIdx * animStep;
     if (elapsed < appearStart) break;
 
-    const appearT = Math.min(1, (elapsed - appearStart) / 180);
-    const pinkStart = appearStart + 340;
-    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 500));
+    const appearT = Math.min(1, (elapsed - appearStart) / 160);
+    const pinkStart = appearStart + 280;
+    const pinkT = Math.max(0, Math.min(1, (elapsed - pinkStart) / 420));
 
     const pop = lerp(0.78, 1, appearT);
     const g = Math.round(lerp(255, 105, pinkT));
@@ -585,7 +608,7 @@ function renderFrame(now) {
 
   while (settledCount < total) {
     const s = placedWords[settledCount];
-    const sPinkEnd = s.orderIdx * animStep + 340 + 500;
+    const sPinkEnd = s.orderIdx * animStep + 280 + 420;
     if (elapsed > sPinkEnd) {
       settleWord(s);
       settledCount++;
@@ -599,26 +622,27 @@ function renderFrame(now) {
     heartAlpha = lerp(0, 0.55, t);
   }
 
-  if (elapsed > allWordsEndTime + 400) {
+  if (elapsed > allWordsEndTime + 300) {
     for (let i = 0; i < total; i++) {
       const item = placedWords[i];
-      const period = 3500 + item.twinklePhase * 3200;
+      if (!item.twinkleIsWhite) continue;
+      const period = 3200 + item.twinklePhase * 2600;
       const localT = (now + item.twinkleOffset) % period;
-      if (localT < 1000) {
-        const k = Math.sin((localT / 1000) * Math.PI);
+      if (localT < 900) {
+        const k = Math.sin((localT / 900) * Math.PI);
         if (k > 0.08) {
           drawWordOn(ctx, item, {
             scaleMul: 1,
             color: `rgba(255, 255, 255, ${Math.min(1, k * 1.15)})`,
             glowColor: `rgba(255, 255, 255, ${k * 0.95})`,
-            glowBlur: 13 * k
+            glowBlur: 12 * k
           });
         }
       }
     }
   }
 
-  if (elapsed > allWordsEndTime + 1200 && !replayBtn.classList.contains('visible')) {
+  if (elapsed > allWordsEndTime + 1000 && !replayBtn.classList.contains('visible')) {
     replayBtn.classList.add('visible');
   }
 
@@ -626,6 +650,8 @@ function renderFrame(now) {
     animFrame = requestAnimationFrame(renderFrame);
   }
 }
+
+let animStep = 4;
 
 async function startAnimation() {
   if (running) {
@@ -648,8 +674,9 @@ async function startAnimation() {
   const layout = await layoutWords();
   const total = layout.total || 1;
 
-  animStep = Math.max(3.5, 4200 / total);
-  allWordsEndTime = total * animStep + 600;
+  // Анимация: края быстро, затем середина
+  animStep = Math.max(2.2, 4400 / total);
+  allWordsEndTime = total * animStep + 450;
 
   animStartTime = performance.now();
   if (animFrame) cancelAnimationFrame(animFrame);
